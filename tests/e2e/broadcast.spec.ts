@@ -827,6 +827,14 @@ test("race now: its own page (#/race-now), run from the overview; logo + clock u
   await expect(box.locator("[data-no='9']")).toHaveAttribute("data-hl", "on");
   await dock.locator("[data-rn-hl='3']").click();
   await expect(box.locator("[data-hl=on]")).toHaveCount(1);
+  // number box colours: by number (the race's plain NO. scheme) or by gate (JRA waku)
+  const box18 = box.locator("[data-no='18'] > span").first();
+  await expect(box18).not.toHaveCSS("background-color", "rgb(230, 114, 168)");
+  await dock.locator("[data-rn-colors='draw']").click();
+  await expect(box18).toHaveCSS("background-color", "rgb(230, 114, 168)");
+  await expect(box.locator("[data-no='1'] > span").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await dock.locator("[data-rn-colors='number']").click();
+  await expect(box18).not.toHaveCSS("background-color", "rgb(230, 114, 168)");
   // hide the graphic and bring it back
   await dock.getByTestId("rn-hide").click();
   await expect(page.getByTestId("race-now")).toHaveCount(0);

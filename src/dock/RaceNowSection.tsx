@@ -3,7 +3,7 @@
  * logo + clock only), its status (waiting / live / finished), the post times' time zone, and the box's place and size, with a small preview.
  * It shows on its own Browser Source (#/race-now), so it never depends on what is Active.
  */
-import { RACE_NOW_H, RACE_NOW_STATUS, RACE_NOW_TZ, RACE_NOW_W, newRaceNow, type RaceNow as RN } from "../lib/model";
+import { RACE_NOW_COLORS, RACE_NOW_H, RACE_NOW_STATUS, RACE_NOW_TZ, RACE_NOW_W, newRaceNow, type RaceNow as RN } from "../lib/model";
 import { update, useData } from "../lib/store";
 import { cx } from "@otamasing/broadcast-shared/lib/cx";
 import { Button } from "@otamasing/broadcast-shared/components/Button";
@@ -13,6 +13,7 @@ import { Stage } from "../overlay/Stage";
 import { RaceNow, raceNowBox } from "../overlay/RaceNow";
 
 const TZ_LABEL = { th: "เวลาไทย", jp: "เวลาญี่ปุ่น" } as const;
+const COLORS_LABEL = { number: "ตามเบอร์", draw: "ตามซอง" } as const;
 const STATUS_LABEL = { waiting: "Waiting (นับถอยหลัง)", live: "Live", finished: "Finished" } as const;
 const chip = (on: boolean) => cx("max-w-[150px] truncate border-2 px-3 py-[3px] font-display text-[17px] font-bold", on ? "border-yellow bg-yellow text-navy" : "border-white bg-navy text-white");
 
@@ -77,6 +78,13 @@ export function RaceNowSection() {
           <Button key={k} variant={rn.tz === k ? "primary" : "default"} aria-pressed={rn.tz === k} data-tz={k} className="px-2.5 py-[3px] text-xs" onClick={() => set({ tz: k })}>{TZ_LABEL[k]}</Button>
         ))}
       </div>
+      <div className="flex flex-wrap items-center gap-1.5 text-[13px]" role="group" aria-label="สีช่องเบอร์ม้า">
+        <span className="mr-1">สีช่องเบอร์</span>
+        {RACE_NOW_COLORS.map((k) => (
+          <Button key={k} variant={rn.colors === k ? "primary" : "default"} aria-pressed={rn.colors === k} data-rn-colors={k} className="px-2.5 py-[3px] text-xs" onClick={() => set({ colors: k })}>{COLORS_LABEL[k]}</Button>
+        ))}
+      </div>
+      <span className={hintClass}>ตามเบอร์ = สีช่อง NO. ของเรส (เช่น กรอบขาวพื้นกรมท่า) · ตามซอง = สีช่อง DRAW ของเรส (เรส JRA ได้สีซอง 1–8)</span>
       <span className={hintClass}>นับถอยหลังถึง "เวลาออกตัว" ของเรส (แก้ได้ในแท็บการแข่งขัน) ถึงเวลาแล้วขึ้น SOON · เรส JRA ใช้เวลาญี่ปุ่น</span>
       <div className="relative aspect-video w-full overflow-hidden border border-line bg-[repeating-conic-gradient(#1a1d38_0_25%,#10132B_0_50%)] bg-size-[24px_24px]" data-testid="rn-preview">
         <Stage>

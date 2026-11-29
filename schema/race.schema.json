@@ -1135,6 +1135,14 @@
               ],
               "default": "jp"
             },
+            "colors": {
+              "type": "string",
+              "enum": [
+                "number",
+                "draw"
+              ],
+              "default": "number"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
