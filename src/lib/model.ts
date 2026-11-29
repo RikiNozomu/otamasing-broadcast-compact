@@ -210,6 +210,8 @@ export const RACE_NOW_H = 500;
 export const RACE_NOW_TZ = ["th", "jp"] as const;
 export type RaceNowTz = (typeof RACE_NOW_TZ)[number];
 export const RACE_NOW_STATUS = ["waiting", "live", "finished"] as const;
+/** Number box colours on Race Now: "number" = the race's NO. scheme, "draw" = its DRAW scheme by gate (JRA waku). */
+export const RACE_NOW_COLORS = ["number", "draw"] as const;
 export type RaceNowStatus = (typeof RACE_NOW_STATUS)[number];
 export const RaceNowSchema = z.object({
   raceId: z.string().nullable().default(null),
@@ -217,6 +219,7 @@ export const RaceNowSchema = z.object({
   hidden: z.boolean().default(false),
   highlight: z.array(z.number().int().min(1).max(MAX_RUNNERS)).default([]),
   tz: z.enum(RACE_NOW_TZ).default("jp"),
+  colors: z.enum(RACE_NOW_COLORS).default("number"),
   x: z.number().min(0).max(100).default(50),
   y: z.number().min(0).max(100).default(50),
   scale: z.number().min(0.5).max(1.5).default(1),

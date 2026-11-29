@@ -9,7 +9,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CLASSES, RACE_NOW_H, RACE_NOW_W, type Race, type RaceNow as RN, type RaceNowStatus, type RaceNowTz } from "../lib/model";
-import { boxColors, boxExtra, numberFont, GRADE_COLOR } from "@otamasing/broadcast-shared/lib/colors";
+import { boxColors, boxExtra, drawOf, numberFont, GRADE_COLOR } from "@otamasing/broadcast-shared/lib/colors";
 import { gradeLabel } from "../lib/labels";
 import { useData } from "../lib/store";
 import { cx } from "@otamasing/broadcast-shared/lib/cx";
@@ -108,7 +108,7 @@ function Status({ race, status, tz }: { race: Race; status: RaceNowStatus; tz: R
 
 const pill = "inline-flex h-[44px] flex-none items-center rounded-full px-5 text-[30px] font-bold leading-none text-white";
 
-function RacePanel({ race, status, tz, highlight }: { race: Race; status: RaceNowStatus; tz: RaceNowTz; highlight: number[] }) {
+function RacePanel({ race, status, tz, highlight, byDraw }: { race: Race; status: RaceNowStatus; tz: RaceNowTz; highlight: number[]; byDraw: boolean }) {
   const S = race.style;
   const n = race.runners.length;
   const cols = raceNowColumns(n);
@@ -143,7 +143,10 @@ function RacePanel({ race, status, tz, highlight }: { race: Race; status: RaceNo
       <div data-testid="race-now-runners" className="grid gap-x-4 gap-y-2 bg-navy/45 p-5"
         style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`, gridAutoFlow: "column" }}>
         {race.runners.map((h, i) => {
-          const colors = boxColors(S.numberScheme, h.number, h.number, n, S, true);
+          // by gate: the DRAW colours; a JRA race with no draw written takes its waku from the horse number
+          const colors = !byDraw ? boxColors(S.numberScheme, h.number, h.number, n, S, true)
+            : S.drawScheme === "jra" && h.draw == null ? boxColors("jra", h.number, h.number, n, S, true)
+            : boxColors(S.drawScheme, drawOf(S, h.number, h.draw, n), h.number, n, S, false);
           const hl = highlight.includes(h.number);
           const dim = h.scratched || (highlight.length > 0 && !hl);
           return (
@@ -190,7 +193,7 @@ export function RaceNow() {
       style={{ left: box.left, top: box.top, width: RACE_NOW_W, height: RACE_NOW_H, transform: `scale(${rn.scale})` }}>
       <AnimatePresence initial={false} mode="wait">
         {rn.hidden ? null : race
-          ? <RacePanel key={race.id} race={race} status={rn.status} tz={rn.tz} highlight={rn.highlight} />
+          ? <RacePanel key={race.id} race={race} status={rn.status} tz={rn.tz} highlight={rn.highlight} byDraw={rn.colors === "draw"} />
           : <IdlePanel key="idle" />}
       </AnimatePresence>
     </div>
