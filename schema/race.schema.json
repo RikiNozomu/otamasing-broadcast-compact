@@ -67,6 +67,10 @@
                 "type": "boolean",
                 "default": false
               },
+              "drawPending": {
+                "type": "boolean",
+                "default": false
+              },
               "class": {
                 "anyOf": [
                   {

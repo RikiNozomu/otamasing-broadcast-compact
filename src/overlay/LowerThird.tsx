@@ -39,16 +39,17 @@ function Plate({ race, runner }: { race: Race; runner: Runner }) {
   const S = race.style;
   const colors = boxColors(S.numberScheme, runner.number, runner.number, race.runners.length, S, true);
   const hasBody = runner.horseWeight != null;
+  const showNo = !race.drawPending;
   return (
     <motion.div data-testid="lower-third" data-no={runner.number} className="absolute inset-0 grid font-display text-white"
-      style={{ gridTemplateColumns: `${BOX_W}px minmax(0,1fr) ${SIDE_W}px`, gridTemplateRows: `${TOP_H}px 1fr` }}
+      style={{ gridTemplateColumns: `${showNo ? `${BOX_W}px ` : ""}minmax(0,1fr) ${SIDE_W}px`, gridTemplateRows: `${TOP_H}px 1fr` }}
       initial={{ clipPath: "inset(0 100% 0 0)" }} animate={{ clipPath: "inset(0 0% 0 0)" }} exit={{ clipPath: "inset(0 0 0 100%)" }}
       transition={{ duration: 0.55, ease: EASE }}>
       {/* the สนทนาม้าซิ่ง tile video behind the plate */}
       <BgVideo className="-z-10" />
       {/* number box, both lines tall */}
-      <span className={cx("row-span-2 flex items-center justify-center text-[84px] leading-none font-bold", !colors && "bg-scene shadow-[inset_0_0_0_4px_#fff]")}
-        style={{ ...numberFont, ...(colors && { background: colors[0], color: colors[1], ...boxExtra(colors) }) }}>{runner.number}</span>
+      {showNo && <span className={cx("row-span-2 flex items-center justify-center text-[84px] leading-none font-bold", !colors && "bg-scene shadow-[inset_0_0_0_4px_#fff]")}
+        style={{ ...numberFont, ...(colors && { background: colors[0], color: colors[1], ...boxExtra(colors) }) }}>{runner.number}</span>}
       {/* horse */}
       <span className="flex min-w-0 items-center gap-4 px-6">
         {S.show.horseFlag && <Flag code={runner.horseCountry} className="h-[34px] w-[51px]" />}
@@ -101,6 +102,8 @@ const carried = (w: number) => (Number.isInteger(w) ? String(w) : w.toFixed(1));
 function TvPlate({ race, runner }: { race: Race; runner: Runner }) {
   const S = race.style;
   const colors = boxColors(S.numberScheme, runner.number, runner.number, race.runners.length, S, true) ?? (["#0A056B", "#FFFFFF"] as const);
+  // before the draw there is no number box: the name starts at the left edge
+  const textLeft = race.drawPending ? 28 : TV_BOX + SLANT + 20;
   return (
     <motion.div data-testid="lower-third" data-look="tv" data-no={runner.number}
       className="absolute inset-0 font-display font-extrabold text-white"
@@ -110,12 +113,12 @@ function TvPlate({ race, runner }: { race: Race; runner: Runner }) {
       <div className="absolute inset-0 border-2 border-black/45 bg-[linear-gradient(180deg,rgb(40_44_40/.55)_0,rgb(40_44_40/.55)_61%,rgb(120_126_116/.62)_61%,rgb(120_126_116/.62)_100%)]" />
       {/* number box with a slanted right edge, coloured like the race's NO. boxes */}
       {/* no outline on the number; nudged up so the digits sit in the middle of the colour (the font leaves room for descenders) */}
-      <span className="absolute top-[8px] left-[8px] flex items-center justify-center pr-[22px] pb-[8px] text-[72px] leading-none"
+      {!race.drawPending && <span className="absolute top-[8px] left-[8px] flex items-center justify-center pr-[22px] pb-[8px] text-[72px] leading-none"
         style={{ width: TV_BOX + SLANT, height: TV_TOP - 16, background: colors[0], color: colors[1], clipPath: `polygon(0 0, 100% 0, calc(100% - ${SLANT}px) 100%, 0 100%)` }}>
         {runner.number}
-      </span>
+      </span>}
       {/* horse */}
-      <span className="absolute top-0 flex items-center" style={{ left: TV_BOX + SLANT + 20, right: TV_SIDE + 10, height: TV_TOP }}>
+      <span className="absolute top-0 flex items-center" style={{ left: textLeft, right: TV_SIDE + 10, height: TV_TOP }}>
         <FitText className={cx("text-[72px] leading-[1.15]", tvText)}><span data-testid="lt-horse">{runner.name}</span></FitText>
       </span>
       {/* body weight and change on a dark slanted panel */}
@@ -128,7 +131,7 @@ function TvPlate({ race, runner }: { race: Race; runner: Runner }) {
         </>}
       </span>
       {/* jockey */}
-      <span className="absolute bottom-0 flex items-center" style={{ left: TV_BOX + SLANT + 20, right: TV_SIDE + 10, top: TV_TOP }}>
+      <span className="absolute bottom-0 flex items-center" style={{ left: textLeft, right: TV_SIDE + 10, top: TV_TOP }}>
         <FitText className={cx("text-[44px] leading-[1.15] font-bold", tvText)}><span data-testid="lt-jockey">{runner.jockey}</span></FitText>
       </span>
       {/* weight carried, under the start of the body weight panel */}

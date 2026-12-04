@@ -112,6 +112,7 @@ export function EditTab({ editing, setEditing }: { editing: string | null; setEd
             {select("f-weather", "สภาพอากาศ", race.weather ?? "", (v) => set({ weather: (v || null) as Weather | null }), [["", "ไม่ใส่"], ...(Object.keys(WEATHERS) as Weather[]).map((w): [string, string] => [w, WEATHERS[w]])])}
             {select("f-grade", "เกรด", race.grade ?? "", (v) => set({ grade: (v || null) as Grade | null }), [["", "ไม่มี"], ...GRADES.map((g): [string, string] => [g, g === "L" ? "Listed" : g])])}
             <Switch on={race.jump} label="Jump race (ขึ้น J- หน้าเกรด)" onToggle={() => set({ jump: !race.jump })} />
+            <Switch on={race.drawPending} testId="draw-pending" label="ยังไม่ประกาศเลขซอง (บนจอโชว์แค่รายชื่อม้า ไม่มีเบอร์/ซอง)" onToggle={() => set({ drawPending: !race.drawPending })} />
             {select("f-class", "Class", race.class ?? "", (v) => set({ class: (v || null) as RaceClass | null }), [["", "ไม่มี"], ...(Object.keys(CLASSES) as RaceClass[]).map((c): [string, string] => [c, CLASS_LABEL[c]])])}
           </Section>
           <CardPagesSection race={race} />

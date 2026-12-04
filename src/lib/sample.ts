@@ -21,9 +21,9 @@ const RESULT_11: [number, string, string][] = [
   [5, "2:25.9", "3"], [16, "2:25.9", "nk"], [8, "2:26.3", "2½"], [13, "2:26.5", "1"],
 ];
 
-const race = (r: Omit<Race, "style" | "highlight" | "runners" | "result" | "card" | "photos"> & { n: number }): Race => {
+const race = (r: Omit<Race, "style" | "highlight" | "runners" | "result" | "card" | "photos" | "drawPending"> & { n: number }): Race => {
   const { n, ...rest } = r;
-  return { ...rest, highlight: null, style: newStyle(), result: newResult(), card: newCard(), photos: newPhotos(), runners: Array.from({ length: n }, (_, i) => sampleRunner(i)) };
+  return { ...rest, drawPending: false, highlight: null, style: newStyle(), result: newResult(), card: newCard(), photos: newPhotos(), runners: Array.from({ length: n }, (_, i) => sampleRunner(i)) };
 };
 
 export function sampleData(): AppData {

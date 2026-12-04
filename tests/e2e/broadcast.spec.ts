@@ -91,6 +91,35 @@ test("edits in the dock reach the overlay: name, round, highlight, toggles, flag
   await expect(overlay.locator("[data-layer][data-active] [data-testid=table-head] span")).toHaveText(["NO.", "HORSE", "HORSE WT.", "JOCKEY", "WEIGHT"]);
 });
 
+test("draw not announced yet: the racecard and lower third show only the horses, no NO. / DRAW boxes", async ({ context }) => {
+  const { dock, overlay } = await open(context);
+  const head = overlay.locator("[data-layer][data-active] [data-testid=table-head] span");
+  await expect(head).toHaveText(["DRAW", "NO.", "HORSE", "HORSE WT.", "JOCKEY", "WEIGHT"]);
+  await dock.getByRole("button", { name: "แก้ไข 11R Sample Cup" }).click();
+  await dock.getByTestId("draw-pending").click();
+  await expect(head).toHaveText(["HORSE", "HORSE WT.", "JOCKEY", "WEIGHT"]);
+  await expect(overlay.locator("[data-layer][data-active] [data-testid=racecard]")).toHaveAttribute("data-draw-pending", "true");
+  // the row starts with the horse name, and the highlight bar starts there too
+  const row = overlay.locator("[data-layer][data-active] [data-no='9']");
+  await expect(row.locator("> span:not([data-testid=highlight-bar])").first()).toHaveAttribute("data-testid", "horse");
+  await expect(row.getByTestId("highlight-bar")).toHaveAttribute("style", /left: 0px/);
+  // the saved data (and so the JSON) carries it
+  const saved = await dock.evaluate(() => JSON.parse(localStorage.getItem("otamasing-broadcast-compact/v1")!));
+  expect(saved.races.find((r: { round: string }) => r.round === "11R").drawPending).toBe(true);
+  // the lower third of that race has no number box, in both looks
+  const lt = await context.newPage();
+  await lt.setViewportSize({ width: 1920, height: 1080 });
+  await lt.goto("#/lower-third");
+  await dock.getByRole("tab", { name: "ภาพรวม" }).click();
+  await dock.locator("[data-lt='3']").click();
+  const plate = lt.getByTestId("lower-third");
+  await expect(plate.getByTestId("lt-horse")).toHaveText("NORTHERN LANTERN");
+  await expect(plate.getByText("3", { exact: true })).toHaveCount(0);
+  await dock.getByRole("tab", { name: "การแข่งขัน" }).click();
+  await dock.getByTestId("draw-pending").click();
+  await expect(head).toHaveText(["DRAW", "NO.", "HORSE", "HORSE WT.", "JOCKEY", "WEIGHT"]);
+});
+
 test("a moving highlight bar is never hidden behind the row backgrounds", async ({ context }) => {
   const { dock, overlay } = await open(context);
   await dock.getByRole("button", { name: "แก้ไข 11R Sample Cup" }).click();
