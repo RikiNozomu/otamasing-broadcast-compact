@@ -51,13 +51,15 @@ const signed = (n: number | "n/a") => (n === "n/a" ? n : n > 0 ? `+${n}` : Strin
 
 export function RacecardScene({ race }: { race: Race }) {
   const S = race.style, show = S.show, n = race.runners.length;
+  // before the draw the card is only the horse list: no NO. and no DRAW box
+  const showNo = !race.drawPending, showDraw = showNo && show.draw;
   const { rows, page, pageCount } = useCardPage(race);
   // a weight column shows only when it is switched on and some horse of the race has the value
   const showHorseWeight = show.horseWeight && race.runners.some((h) => h.horseWeight != null);
   const showWeight = show.weight && race.runners.some((h) => h.weight != null);
-  const cols = [show.draw ? `${BOX_W}px` : null, `${BOX_W}px`, "minmax(0,1.3fr)", showHorseWeight ? "200px" : null, "minmax(0,1fr)", showWeight ? "130px" : null].filter(Boolean).join(" ");
+  const cols = [showDraw ? `${BOX_W}px` : null, showNo ? `${BOX_W}px` : null, "minmax(0,1.3fr)", showHorseWeight ? "200px" : null, "minmax(0,1fr)", showWeight ? "130px" : null].filter(Boolean).join(" ");
   // the bar covers HORSE to the end of the row
-  const barLeft = (show.draw ? BOX_W + GAP : 0) + BOX_W + GAP, barWidth = TABLE_W - barLeft;
+  const barLeft = (showDraw ? BOX_W + GAP : 0) + (showNo ? BOX_W + GAP : 0), barWidth = TABLE_W - barLeft;
   const highlightOf = useHighlight(race.highlight);
 
   const row = (h: Runner, i: number) => {
@@ -69,8 +71,8 @@ export function RacecardScene({ race }: { race: Race }) {
       <motion.div key={h.number} data-no={h.number} data-hl={hl.state} data-out={out ? "" : undefined} {...rowMotion(i, out)}
         className="relative grid items-center gap-2 py-1" style={{ height: ROW_H, gridTemplateColumns: cols }}>
         <HighlightBar on={hl.on} className="inset-y-1" style={{ left: barLeft, width: barWidth }} />
-        {show.draw && <NumberBox colors={boxColors(S.drawScheme, d, h.number, n, S, false)} value={d} hl={hl} />}
-        <NumberBox colors={boxColors(S.numberScheme, h.number, h.number, n, S, true)} value={h.number} hl={hl} />
+        {showDraw && <NumberBox colors={boxColors(S.drawScheme, d, h.number, n, S, false)} value={d} hl={hl} />}
+        {showNo && <NumberBox colors={boxColors(S.numberScheme, h.number, h.number, n, S, true)} value={h.number} hl={hl} />}
         <motion.span data-testid="horse" initial={false} {...hl.ink(false)} className={cx(band, "font-bold")}>
           {show.horseFlag && <Flag code={h.horseCountry} className="relative h-[26px] w-[39px]" />}
           <FitText className="relative" strike={h.scratched}>{h.name.toUpperCase()}</FitText>
@@ -95,12 +97,12 @@ export function RacecardScene({ race }: { race: Race }) {
     );
   };
   return (
-    <div className="absolute inset-0 bg-scene" data-testid="racecard" data-race={race.id} data-page={page + 1}>
+    <div className="absolute inset-0 bg-scene" data-testid="racecard" data-race={race.id} data-draw-pending={race.drawPending || undefined} data-page={page + 1}>
       <RaceBackground />
       <RaceTitle race={race} />
       <div className="absolute grid content-start" style={{ left: SIDE, top: TABLE_TOP, width: TABLE_W }}>
         <div data-testid="table-head" className={headClass} style={{ gridTemplateColumns: cols }}>
-          {show.draw && <span>DRAW</span>}<span>NO.</span><span className={headLeft}>HORSE</span>{showHorseWeight && <span>HORSE WT.</span>}<span className={headLeft}>JOCKEY</span>{showWeight && <span>WEIGHT</span>}
+          {showDraw && <span>DRAW</span>}{showNo && <span>NO.</span>}<span className={headLeft}>HORSE</span>{showHorseWeight && <span>HORSE WT.</span>}<span className={headLeft}>JOCKEY</span>{showWeight && <span>WEIGHT</span>}
         </div>
         <div className="relative grid content-start" data-testid="runner-rows">
           <AnimatePresence initial={false} mode="popLayout">

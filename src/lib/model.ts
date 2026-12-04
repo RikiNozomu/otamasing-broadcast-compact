@@ -134,6 +134,8 @@ export const RaceSchema = z
     subtitle: z.string().default(""),
     grade: z.enum(GRADES).nullable().default(null),
     jump: z.boolean().default(false),
+    /** Draw not announced yet: the screen shows only the horse list (no NO. / DRAW boxes); the numbers stay as keys. */
+    drawPending: z.boolean().default(false),
     class: z.enum(Object.keys(CLASSES) as [RaceClass, ...RaceClass[]]).nullable().default(null),
     surface: z.enum(SURFACES).default("Turf"),
     distanceM: z.number().int().positive().nullable().default(null),
@@ -375,7 +377,7 @@ export function mergeRaceData(cur: AppData, file: z.output<typeof FileSchema>): 
     const old = races[i];
     races[i] = {
       ...old,
-      postTime: r.postTime, name: r.name, jpName: r.jpName, subtitle: r.subtitle, grade: r.grade, jump: r.jump,
+      postTime: r.postTime, name: r.name, jpName: r.jpName, subtitle: r.subtitle, grade: r.grade, jump: r.jump, drawPending: r.drawPending,
       class: r.class, surface: r.surface, distanceM: r.distanceM, runners: r.runners,
       highlight: r.runners.some((x) => x.number === old.highlight && !x.scratched) ? old.highlight : null,
     };
