@@ -201,6 +201,10 @@
                         "type": "boolean",
                         "default": true
                       },
+                      "ageSex": {
+                        "type": "boolean",
+                        "default": true
+                      },
                       "horseFlag": {
                         "type": "boolean",
                         "default": true
@@ -464,6 +468,37 @@
                           "type": "integer",
                           "minimum": 1,
                           "maximum": 30
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "age": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 30
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "sex": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "C",
+                            "F",
+                            "H",
+                            "M",
+                            "G"
+                          ]
                         },
                         {
                           "type": "null"

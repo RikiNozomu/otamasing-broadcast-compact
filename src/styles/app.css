@@ -24,6 +24,7 @@
     grid-template-areas:
       "no name hflag fav scr"
       "draw jockey jflag wt ."
+      "asl as as as as"
       "hwl hw hw hw hw";
   }
   .runner-head { grid-template-areas: "no name hflag fav scr"; }
@@ -35,6 +36,7 @@
       grid-template-areas:
         "no name name hflag"
         "draw jockey jockey jflag"
+        "asl as as as"
         "hwl hw hw hw"
         "favl fav wt scr";
     }
