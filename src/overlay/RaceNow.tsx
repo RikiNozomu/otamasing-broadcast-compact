@@ -96,7 +96,7 @@ function Status({ race, status, tz }: { race: Race; status: RaceNowStatus; tz: R
       {/* the big line only: no small line over it (Nopphorn) */}
       <span data-testid="race-now-count" className={cx("flex items-center gap-4 font-bold tabular-nums",
         status === "live" ? "text-[96px] text-white" : status === "result" ? "text-[80px] text-yellow" : status === "finished" ? "text-[80px] text-home-date" : text === "SOON" ? "text-[96px] text-yellow" : "text-[104px] text-white")}>
-        {status === "live" && <span aria-hidden="true" className="size-8 animate-pulse rounded-full bg-[#E23B24]" />}
+        {status === "live" && <span aria-hidden="true" data-testid="race-now-live-dot" className="size-[60px] flex-none animate-pulse rounded-full bg-[#E23B24]" />}
         {text}
       </span>
     </div>
