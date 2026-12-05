@@ -32,24 +32,26 @@ const ink = (locked: boolean, at: number) => ({
 });
 
 /**
- * The red LED "FINAL" board right under the logo, shown once the result is official (dock switch).
- * Red is allowed here only because it copies the course's own result board.
+ * The LED "FINAL" board right under the logo, always there on the result page: dark (lights off) until the
+ * result is official, then lit bright red (dock switch). Red is allowed here only because it copies the course's own result board.
  */
 export function FinalBoard({ on }: { on: boolean }) {
+  // the lights flicker on, and go straight off
+  const lit = on ? { opacity: [0, 1, 0.3, 1, 0.6, 1], transition: { duration: 0.45, times: [0, 0.15, 0.3, 0.5, 0.7, 1] } } : { opacity: 0, transition: { duration: 0.15 } };
   return (
-    <AnimatePresence>
-      {on && (
-        <motion.div key="final" data-testid="final" initial={{ opacity: 0, scaleY: 0.2 }} animate={{ opacity: 1, scaleY: 1 }} exit={{ opacity: 0, scaleY: 0.2 }}
-          transition={{ duration: 0.35, ease: EASE }}
-          className="absolute top-[100px] right-[60px] w-48 bg-[#2B2D31] p-[6px] shadow-[0_6px_18px_rgb(0_0_0/.45)]">
-          <div className="relative flex h-[64px] items-center justify-center overflow-hidden bg-[#D9261C] shadow-[inset_0_0_14px_rgb(0_0_0/.45)]">
-            <span className="relative font-display text-[56px] leading-none font-bold tracking-[.04em] text-white [text-shadow:0_0_6px_rgb(255_255_255/.85),0_0_16px_rgb(255_200_190/.6)]">FINAL</span>
-            {/* LED scanlines over the text too */}
-            <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(to_bottom,rgb(0_0_0/.22)_0_1px,transparent_1px_4px)]" />
-          </div>
+    <div data-testid="final" data-on={on ? "" : undefined}
+      className="absolute top-[104px] right-[60px] w-[300px] bg-[#1C1D21] p-[8px] shadow-[0_6px_18px_rgb(0_0_0/.45)]">
+      <div className="relative flex h-[104px] items-center justify-center overflow-hidden bg-[#3A1513]">
+        {/* lights off: dark panel with the letters barely showing */}
+        <span className="relative font-display text-[92px] leading-none font-bold tracking-[.04em] text-[#5A2420]">FINAL</span>
+        {/* lights on */}
+        <motion.div initial={false} animate={lit} className="absolute inset-0 flex items-center justify-center bg-[#FF1E12] shadow-[inset_0_0_18px_rgb(120_0_0/.35)]">
+          <span className="font-display text-[92px] leading-none font-bold tracking-[.04em] text-white [text-shadow:0_0_6px_rgb(255_255_255/.85),0_0_16px_rgb(255_200_190/.6)]">FINAL</span>
         </motion.div>
-      )}
-    </AnimatePresence>
+        {/* LED scanlines over everything */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(to_bottom,rgb(0_0_0/.2)_0_1px,transparent_1px_5px)]" />
+      </div>
+    </div>
   );
 }
 
