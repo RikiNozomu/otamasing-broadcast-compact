@@ -9,7 +9,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CLASSES, RACE_NOW_H, RACE_NOW_W, type Race, type RaceNow as RN, type RaceNowStatus, type RaceNowTz } from "../lib/model";
-import { boxColors, boxExtra, drawOf, numberFont, GRADE_COLOR } from "@otamasing/broadcast-shared/lib/colors";
+import { boxExtra, numberFont, GRADE_COLOR } from "@otamasing/broadcast-shared/lib/colors";
 import { gradeLabel } from "../lib/labels";
 import { useData } from "../lib/store";
 import { cx } from "@otamasing/broadcast-shared/lib/cx";
@@ -17,6 +17,7 @@ import { FitText } from "@otamasing/broadcast-shared/components/FitText";
 import { WeatherLogo } from "@otamasing/broadcast-shared/components/WeatherLogo";
 import { Logo } from "@otamasing/broadcast-shared/components/Logo";
 import { BgVideo } from "@otamasing/broadcast-shared/components/BgVideo";
+import { runnerColors } from "./LowerThird";
 
 const EASE = [0.65, 0, 0.35, 1] as const;
 const LEFT_W = 540;
@@ -85,21 +86,21 @@ function Clock() {
   );
 }
 
-/** Bottom-left of the race panel: the countdown (or SOON), LIVE or FINISHED. */
+/** Bottom-left of the race panel: the countdown (or SOON), LIVE, WAITING RESULT or FINISHED. */
 function Status({ race, status, tz }: { race: Race; status: RaceNowStatus; tz: RaceNowTz }) {
   const now = useNow();
   const post = postAt(race, tz);
-  const text = status === "live" ? "LIVE" : status === "finished" ? "FINISHED" : countdownText(post, now);
-  const caption = status === "live" ? "RACE IN PROGRESS" : status === "finished" ? "RESULT COMING UP" : text === "SOON" ? "STARTING" : "STARTS IN";
+  const text = status === "live" ? "LIVE" : status === "result" ? "WAITING RESULT" : status === "finished" ? "FINISHED" : countdownText(post, now);
   return (
     <div className="grid justify-items-start gap-2 font-display leading-none" data-testid="race-now-status" data-status={status}>
-      <span className="flex items-center gap-3 text-[28px] font-semibold tracking-[.08em] text-home-date">
-        {caption}
-        {status === "waiting" && race.postTime && <span className="bg-white/12 px-2 py-0.5 text-white">POST {race.postTime}</span>}
-      </span>
+      {/* a small line only while counting down (Nopphorn) */}
+      {status === "waiting" && <span className="flex items-center gap-3 text-[28px] font-semibold tracking-[.08em] text-home-date">
+        {text === "SOON" ? "STARTING" : "STARTS IN"}
+        {race.postTime && <span className="bg-white/12 px-2 py-0.5 text-white">POST {race.postTime}</span>}
+      </span>}
       <span data-testid="race-now-count" className={cx("flex items-center gap-4 font-bold tabular-nums",
-        status === "live" ? "text-[96px] text-white" : status === "finished" ? "text-[80px] text-home-date" : text === "SOON" ? "text-[96px] text-yellow" : "text-[104px] text-white")}>
-        {status === "live" && <span aria-hidden="true" className="size-8 animate-pulse rounded-full bg-[#E23B24]" />}
+        status === "live" ? "text-[96px] text-white" : status === "result" ? "text-[80px] text-yellow" : status === "finished" ? "text-[80px] text-home-date" : text === "SOON" ? "text-[96px] text-yellow" : "text-[104px] text-white")}>
+        {status === "live" && <span aria-hidden="true" data-testid="race-now-live-dot" className="size-[60px] flex-none animate-pulse rounded-full bg-[#E23B24]" />}
         {text}
       </span>
     </div>
@@ -121,12 +122,9 @@ function RacePanel({ race, status, tz, highlight, byDraw }: { race: Race; status
       initial={{ clipPath: "inset(0 100% 0 0)" }} animate={{ clipPath: "inset(0 0% 0 0)" }} exit={{ clipPath: "inset(0 0 0 100%)" }} transition={{ duration: 0.6, ease: EASE }}>
       {/* the สนทนาม้าซิ่ง tile video behind the whole box */}
       <BgVideo className="-z-10" />
-      {/* left: RACE NOW, the race, the clock */}
+      {/* left: the race and the clock (the red dot is only before LIVE) */}
       <div className="flex min-w-0 flex-col px-9 pt-8 pb-7">
-        <span className="flex w-max items-center gap-3 bg-yellow px-4 py-1.5 text-[34px] leading-none font-extrabold tracking-[.08em] text-navy">
-          <span className={cx("size-4 rounded-full bg-[#E23B24]", status === "live" && "animate-pulse")} aria-hidden="true" />RACE NOW
-        </span>
-        <div className="mt-5 flex min-w-0 items-center">
+        <div className="flex min-w-0 items-center">
           <FitText className="text-[64px] leading-[1.05] font-bold uppercase"><span data-testid="race-now-name">{race.name}</span></FitText>
         </div>
         <div className="mt-2 flex items-center gap-3">
@@ -143,10 +141,7 @@ function RacePanel({ race, status, tz, highlight, byDraw }: { race: Race; status
       <div data-testid="race-now-runners" className="grid gap-x-4 gap-y-2 bg-navy/45 p-5"
         style={{ gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0,1fr))`, gridAutoFlow: "column" }}>
         {race.runners.map((h, i) => {
-          // by gate: the DRAW colours; a JRA race with no draw written takes its waku from the horse number
-          const colors = !byDraw ? boxColors(S.numberScheme, h.number, h.number, n, S, true)
-            : S.drawScheme === "jra" && h.draw == null ? boxColors("jra", h.number, h.number, n, S, true)
-            : boxColors(S.drawScheme, drawOf(S, h.number, h.draw, n), h.number, n, S, false);
+          const colors = runnerColors(race, h, byDraw);
           const hl = highlight.includes(h.number);
           const dim = h.scratched || (highlight.length > 0 && !hl);
           return (

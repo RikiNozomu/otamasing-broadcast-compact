@@ -38,7 +38,7 @@ describe("race now", () => {
   it("exports place, size and clock but not the race; import keeps the race if it stays", () => {
     const d = { ...sampleData(), raceNow: { ...sampleData().raceNow, raceId: "sample-11", status: "live" as const, hidden: true, highlight: [3], tz: "th" as const, y: 40 } };
     const file = exportFile(d);
-    expect(file.raceNow).toEqual({ raceId: null, status: "waiting", hidden: false, highlight: [], tz: "th", colors: "number", x: 50, y: 40, scale: 1 });
+    expect(file.raceNow).toEqual({ raceId: null, status: "waiting", statuses: {}, hidden: false, highlight: [], tz: "th", colors: "number", x: 50, y: 40, scale: 1 });
     const parsed = parseFile(JSON.stringify(file));
     if (!parsed.ok) throw new Error(parsed.error);
     expect(mergeImport({ ...d, raceNow: { ...d.raceNow, tz: "jp", y: 50 } }, parsed.data, "replace").raceNow).toMatchObject({ raceId: "sample-11", status: "live", hidden: true, highlight: [3], tz: "th", y: 40 });

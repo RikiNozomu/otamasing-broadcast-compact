@@ -1,6 +1,6 @@
 /**
  * Dock (ภาพรวม): the Race Now box in the middle of the screen. Pick the race being run (or "ว่าง" for
- * logo + clock only), its status (waiting / live / finished), the post times' time zone, and the box's place and size, with a small preview.
+ * logo + clock only), its status (waiting / live / waiting result / finished, remembered per race), the post times' time zone, and the box's place and size, with a small preview.
  * It shows on its own Browser Source (#/race-now), so it never depends on what is Active.
  */
 import { RACE_NOW_COLORS, RACE_NOW_H, RACE_NOW_STATUS, RACE_NOW_TZ, RACE_NOW_W, newRaceNow, type RaceNow as RN } from "../lib/model";
@@ -14,7 +14,7 @@ import { RaceNow, raceNowBox } from "../overlay/RaceNow";
 
 const TZ_LABEL = { th: "เวลาไทย", jp: "เวลาญี่ปุ่น" } as const;
 const COLORS_LABEL = { number: "ตามเบอร์", draw: "ตามซอง" } as const;
-const STATUS_LABEL = { waiting: "Waiting (นับถอยหลัง)", live: "Live", finished: "Finished" } as const;
+const STATUS_LABEL = { waiting: "Waiting (นับถอยหลัง)", live: "Live", result: "Waiting Result", finished: "Finished" } as const;
 const chip = (on: boolean) => cx("max-w-[150px] truncate border-2 px-3 py-[3px] font-display text-[17px] font-bold", on ? "border-yellow bg-yellow text-navy" : "border-white bg-navy text-white");
 
 export function RaceNowSection() {
@@ -34,7 +34,7 @@ export function RaceNowSection() {
   );
   return (
     <Section title="Race Now (กลางจอ)">
-      <span className={hintClass}>ขึ้นในหน้าแยก #/race-now (Browser Source อีกตัว) ไม่ขึ้นกับ Active · เลือกเรสที่กำลังแข่ง จอจะโชว์ชื่อม้าทุกตัว · "ว่าง" = โลโก้ + เวลาปัจจุบันอย่างเดียว · เลือกเรสใหม่ สถานะกลับเป็น Waiting</span>
+      <span className={hintClass}>ขึ้นในหน้าแยก #/race-now (Browser Source อีกตัว) ไม่ขึ้นกับ Active · เลือกเรสที่กำลังแข่ง จอจะโชว์ชื่อม้าทุกตัว · "ว่าง" = โลโก้ + เวลาปัจจุบันอย่างเดียว · แต่ละเรสจำสถานะของตัวเองไว้ เลือกเรสกลับมาก็ได้สถานะเดิม (เรสที่ยังไม่เคยตั้ง = Waiting)</span>
       <div className="flex flex-wrap items-center gap-1.5">
         <Button variant={rn.hidden ? "danger" : "default"} aria-pressed={rn.hidden} data-testid="rn-hide" onClick={() => set({ hidden: !rn.hidden })}>
           {rn.hidden ? "ซ่อนอยู่ · กดเพื่อโชว์" : "ซ่อนกราฟิก"}
@@ -42,10 +42,10 @@ export function RaceNowSection() {
         {rn.hidden && <span className={hintClass}>จอ Race Now ว่างเปล่า (ยังเลือกเรส/ไฮไลต์ได้)</span>}
       </div>
       <div className="flex flex-wrap gap-1" role="group" aria-label="เรสที่กำลังแข่ง" data-testid="rn-buttons">
-        <button type="button" data-rn="" aria-pressed={current == null} className={chip(current == null)} onClick={() => set({ raceId: null, status: "waiting", highlight: [] })}>ว่าง</button>
+        <button type="button" data-rn="" aria-pressed={current == null} className={chip(current == null)} onClick={() => set({ raceId: null, highlight: [] })}>ว่าง</button>
         {d.races.map((r) => (
           <button key={r.id} type="button" data-rn={r.id} aria-pressed={current === r.id} title={`${r.round} ${r.name}`.trim()}
-            className={chip(current === r.id)} onClick={() => set({ raceId: current === r.id ? null : r.id, status: "waiting", highlight: [] })}>{r.round || r.name}</button>
+            className={chip(current === r.id)} onClick={() => set(current === r.id ? { raceId: null, highlight: [] } : { raceId: r.id, status: rn.statuses[r.id] ?? "waiting", highlight: [] })}>{r.round || r.name}</button>
         ))}
       </div>
       {race && (
@@ -69,7 +69,7 @@ export function RaceNowSection() {
         <span className="mr-1">สถานะ</span>
         {RACE_NOW_STATUS.map((k) => (
           <Button key={k} variant={rn.status === k ? "primary" : "default"} aria-pressed={rn.status === k} data-status={k} disabled={current == null}
-            className="px-2.5 py-[3px] text-xs" onClick={() => set({ status: k })}>{STATUS_LABEL[k]}</Button>
+            className="px-2.5 py-[3px] text-xs" onClick={() => current && set({ status: k, statuses: { ...rn.statuses, [current]: k } })}>{STATUS_LABEL[k]}</Button>
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-[13px]" role="group" aria-label="เวลาออกตัวในข้อมูลเป็นเวลา">

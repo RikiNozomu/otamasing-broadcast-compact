@@ -29,14 +29,14 @@ export function lowerThirdBox(lt: Pick<LT, "x" | "y" | "scale">) {
 }
 
 /**
- * Number box colours: a race whose DRAW is in JRA colours (every Japanese race) takes the runner's waku
- * colour from its draw (no draw written: from the horse number, as JRA does); any other race keeps its NO. colours.
+ * A runner's number box colours (lower third and Race Now): by number = the race's NO. colours; by draw = its DRAW
+ * colours by gate, and a JRA race with no draw written takes its waku from the horse number.
  */
-export function lowerThirdColors(race: Race, runner: Runner) {
+export function runnerColors(race: Race, runner: Runner, byDraw: boolean) {
   const S = race.style, n = race.runners.length;
-  if (S.drawScheme !== "jra") return boxColors(S.numberScheme, runner.number, runner.number, n, S, true);
-  return runner.draw == null ? boxColors("jra", runner.number, runner.number, n, S, true)
-    : boxColors("jra", drawOf(S, runner.number, runner.draw, n), runner.number, n, S, false);
+  return !byDraw ? boxColors(S.numberScheme, runner.number, runner.number, n, S, true)
+    : S.drawScheme === "jra" && runner.draw == null ? boxColors("jra", runner.number, runner.number, n, S, true)
+    : boxColors(S.drawScheme, drawOf(S, runner.number, runner.draw, n), runner.number, n, S, false);
 }
 
 /** Age + sex chip ("3G"), when the race shows it and the runner has either. */
@@ -54,9 +54,9 @@ export function lowerThirdRunner(races: Race[], lt: LT): { race: Race; runner: R
   return race && runner && !runner.scratched ? { race, runner } : null;
 }
 
-function Plate({ race, runner }: { race: Race; runner: Runner }) {
+function Plate({ race, runner, byDraw }: { race: Race; runner: Runner; byDraw: boolean }) {
   const S = race.style;
-  const colors = lowerThirdColors(race, runner);
+  const colors = runnerColors(race, runner, byDraw);
   const hasBody = runner.horseWeight != null;
   const showNo = !race.drawPending;
   return (
@@ -119,8 +119,8 @@ const carried = (w: number) => (Number.isInteger(w) ? String(w) : w.toFixed(1));
  * box in the race's number colours, the name in big outlined white, body weight in pale yellow with the
  * change in pale blue on a dark slanted panel, and jockey + weight carried on the lighter line below.
  */
-function TvPlate({ race, runner }: { race: Race; runner: Runner }) {
-  const colors = lowerThirdColors(race, runner) ?? (["#0A056B", "#FFFFFF"] as const);
+function TvPlate({ race, runner, byDraw }: { race: Race; runner: Runner; byDraw: boolean }) {
+  const colors = runnerColors(race, runner, byDraw) ?? (["#0A056B", "#FFFFFF"] as const);
   // before the draw there is no number box: the name starts at the left edge
   const textLeft = race.drawPending ? 28 : TV_BOX + SLANT + 20;
   return (
@@ -173,8 +173,8 @@ export function LowerThird() {
       style={{ left: box.left, top: box.top, width: LOWER_THIRD_W, height: LOWER_THIRD_H, transform: `scale(${lt.scale})` }}>
       <AnimatePresence initial={false} mode="wait">
         {shown && (lt.look === "tv"
-          ? <TvPlate key={`tv:${shown.race.id}:${shown.runner.number}`} race={shown.race} runner={shown.runner} />
-          : <Plate key={`${shown.race.id}:${shown.runner.number}`} race={shown.race} runner={shown.runner} />)}
+          ? <TvPlate key={`tv:${shown.race.id}:${shown.runner.number}`} race={shown.race} runner={shown.runner} byDraw={lt.colors === "draw"} />
+          : <Plate key={`${shown.race.id}:${shown.runner.number}`} race={shown.race} runner={shown.runner} byDraw={lt.colors === "draw"} />)}
       </AnimatePresence>
     </div>
   );

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { exportFile, mergeImport, parseFile, type AppData } from "../../src/lib/model";
 import { sampleData } from "../../src/lib/sample";
 import { boxColors } from "@otamasing/broadcast-shared/lib/colors";
-import { lowerThirdBox, lowerThirdColors, lowerThirdRunner, signedChange } from "../../src/overlay/LowerThird";
+import { lowerThirdBox, runnerColors, lowerThirdRunner, signedChange } from "../../src/overlay/LowerThird";
 
 const withLt = (patch: Partial<AppData["lowerThird"]>): AppData => {
   const d = sampleData();
@@ -22,15 +22,14 @@ describe("lower third", () => {
     expect(lowerThirdRunner(d.races, { ...d.lowerThird, raceId: "sample-11", number: 6 })).toBeNull(); // scratched
     expect(lowerThirdRunner(d.races, { ...d.lowerThird, raceId: "gone", number: 1 })).toBeNull();
   });
-  it("a JRA-draw race colours the number box by the runner's waku; other races keep their NO. colours", () => {
+  it("number box colours: by number = NO. colours; by draw = DRAW colours (JRA with no draw: waku from the number)", () => {
     const race = structuredClone(sampleData().races[0]);
     race.style.drawScheme = "jra"; race.style.numberScheme = "plain"; race.style.autoDraw = false;
     const n = race.runners.length, S = race.style;
     const r = { ...race.runners[0], number: 1, draw: 7 };
-    expect(lowerThirdColors(race, r)).toEqual(boxColors("jra", 7, 1, n, S, false));
-    expect(lowerThirdColors(race, { ...r, draw: null })).toEqual(boxColors("jra", 1, 1, n, S, true));
-    race.style.drawScheme = "hk";
-    expect(lowerThirdColors(race, r)).toEqual(boxColors("plain", 1, 1, n, S, true));
+    expect(runnerColors(race, r, true)).toEqual(boxColors("jra", 7, 1, n, S, false));
+    expect(runnerColors(race, { ...r, draw: null }, true)).toEqual(boxColors("jra", 1, 1, n, S, true));
+    expect(runnerColors(race, r, false)).toBeNull(); // plain NO. box
   });
   it("writes the weight change with a sign", () => {
     expect([signedChange(4), signedChange(0), signedChange(-4), signedChange("n/a")]).toEqual(["+4", "±0", "−4", "n/a"]);
@@ -38,11 +37,11 @@ describe("lower third", () => {
   it("exports position and size but not the runner on screen; import keeps the runner if its race stays", () => {
     const d = withLt({ raceId: "sample-11", number: 3, x: 50, scale: 1.2 });
     const file = exportFile(d);
-    expect(file.lowerThird).toEqual({ look: "brand", raceId: null, number: null, x: 50, y: 90, scale: 1.2 });
+    expect(file.lowerThird).toEqual({ look: "brand", colors: "number", raceId: null, number: null, x: 50, y: 90, scale: 1.2 });
     const res = parseFile(JSON.stringify({ ...file, lowerThird: { look: "tv", x: 10, y: 20, scale: 0.8 } }));
     if (!res.ok) throw new Error(res.error);
     const replaced = mergeImport(d, res.data, "replace");
-    expect(replaced.lowerThird).toEqual({ look: "tv", raceId: "sample-11", number: 3, x: 10, y: 20, scale: 0.8 });
+    expect(replaced.lowerThird).toEqual({ look: "tv", colors: "number", raceId: "sample-11", number: 3, x: 10, y: 20, scale: 0.8 });
     // the race went away: the plate is hidden
     const other = parseFile(JSON.stringify({ races: [{ date: "2026-01-01", name: "X", runners: [{ number: 1 }, { number: 2 }] }] }));
     if (!other.ok) throw new Error(other.error);

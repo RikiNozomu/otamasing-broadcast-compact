@@ -862,7 +862,15 @@ test("race now: its own page (#/race-now), run from the overview; logo + clock u
   // live, then finished
   await dock.locator("button[data-status='live']").click();
   await expect(box.getByTestId("race-now-count")).toHaveText("LIVE");
+  await dock.locator("button[data-status='result']").click();
+  await expect(box.getByTestId("race-now-count")).toHaveText("WAITING RESULT");
   await dock.locator("button[data-status='finished']").click();
+  await expect(box.getByTestId("race-now-count")).toHaveText("FINISHED");
+  // each race keeps its own status: another race starts at Waiting, coming back brings FINISHED back
+  const other = await dock.locator("[data-rn]:not([data-rn=''])").evaluateAll((els) => els.map((e) => e.getAttribute("data-rn")).find((id) => id !== "sample-11"));
+  await dock.locator(`[data-rn='${other}']`).click();
+  await expect(box.getByTestId("race-now-status")).toHaveAttribute("data-status", "waiting");
+  await dock.locator("[data-rn='sample-11']").click();
   await expect(box.getByTestId("race-now-count")).toHaveText("FINISHED");
   // highlight horses: lit up, the rest dim; scratched ones cannot be picked
   await expect(dock.locator("[data-rn-hl='6']")).toBeDisabled();
