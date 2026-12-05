@@ -70,7 +70,7 @@ function Plate({ race, runner }: { race: Race; runner: Runner }) {
       {showNo && <span className={cx("row-span-2 flex items-center justify-center text-[84px] leading-none font-bold", !colors && "bg-scene shadow-[inset_0_0_0_4px_#fff]")}
         style={{ ...numberFont, ...(colors && { background: colors[0], color: colors[1], ...boxExtra(colors) }) }}>{runner.number}</span>}
       {/* horse */}
-      <span className="flex min-w-0 items-center gap-4 px-6">
+      <span className="flex min-w-0 items-baseline gap-4 px-6 pt-[22px]">
         {S.show.horseFlag && <Flag code={runner.horseCountry} className="h-[34px] w-[51px]" />}
         <FitText className="text-[60px] leading-none font-bold">
           <span data-testid="lt-horse">{runner.name.toUpperCase()}</span>
@@ -78,7 +78,7 @@ function Plate({ race, runner }: { race: Race; runner: Runner }) {
       </span>
       {/* body weight and its change */}
       <span data-testid="lt-body" className="flex items-baseline justify-end gap-2 bg-navy/45 px-6 pt-[22px] leading-none font-bold">
-        <AgeSex race={race} runner={runner} className="mr-3 h-[52px] min-w-[80px] self-center text-[40px]" />
+        <AgeSex race={race} runner={runner} className="mr-3 mb-[16px] h-[42px] min-w-[70px] self-end text-[32px]" />
         {hasBody && <>
           <span className="text-[60px]">{runner.horseWeight}</span>
           <span className="text-[30px] font-medium text-home-date">kg</span>
