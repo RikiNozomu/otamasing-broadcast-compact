@@ -91,13 +91,14 @@ function Status({ race, status, tz }: { race: Race; status: RaceNowStatus; tz: R
   const now = useNow();
   const post = postAt(race, tz);
   const text = status === "live" ? "LIVE" : status === "result" ? "WAITING RESULT" : status === "finished" ? "FINISHED" : countdownText(post, now);
-  const caption = status === "live" ? "RACE IN PROGRESS" : status === "result" ? "RACE OVER" : status === "finished" ? "RESULT COMING UP" : text === "SOON" ? "STARTING" : "STARTS IN";
+  const caption = status === "live" ? "RACE IN PROGRESS" : status === "result" || status === "finished" ? null : text === "SOON" ? "STARTING" : "STARTS IN";
   return (
     <div className="grid justify-items-start gap-2 font-display leading-none" data-testid="race-now-status" data-status={status}>
-      <span className="flex items-center gap-3 text-[28px] font-semibold tracking-[.08em] text-home-date">
+      {/* no small line over WAITING RESULT / FINISHED (Nopphorn) */}
+      {caption && <span className="flex items-center gap-3 text-[28px] font-semibold tracking-[.08em] text-home-date">
         {caption}
         {status === "waiting" && race.postTime && <span className="bg-white/12 px-2 py-0.5 text-white">POST {race.postTime}</span>}
-      </span>
+      </span>}
       <span data-testid="race-now-count" className={cx("flex items-center gap-4 font-bold tabular-nums",
         status === "live" ? "text-[96px] text-white" : status === "result" ? "text-[80px] text-yellow" : status === "finished" ? "text-[80px] text-home-date" : text === "SOON" ? "text-[96px] text-yellow" : "text-[104px] text-white")}>
         {status === "live" && <span aria-hidden="true" className="size-8 animate-pulse rounded-full bg-[#E23B24]" />}
