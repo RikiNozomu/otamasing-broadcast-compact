@@ -7,17 +7,18 @@
  */
 import { AnimatePresence, motion } from "motion/react";
 import { LOWER_THIRD_H, LOWER_THIRD_W, type LowerThird as LT, type Race, type Runner } from "../lib/model";
-import { boxColors, boxExtra, numberFont } from "@otamasing/broadcast-shared/lib/colors";
+import { boxColors, boxExtra, drawOf, numberFont } from "@otamasing/broadcast-shared/lib/colors";
 import { useData } from "../lib/store";
 import { cx } from "@otamasing/broadcast-shared/lib/cx";
 import { Flag } from "@otamasing/broadcast-shared/components/Flag";
 import { FitText } from "@otamasing/broadcast-shared/components/FitText";
 import { BgVideo } from "@otamasing/broadcast-shared/components/BgVideo";
+import { SEX_BG, changeColor } from "./RacecardScene";
 
 const EASE = [0.65, 0, 0.35, 1] as const;
 const TOP_H = 92;
 const BOX_W = 130;
-const SIDE_W = 330;
+const SIDE_W = 380;
 /** "+4", "±0", "-2" (with a real minus sign) */
 export const signedChange = (n: number | "n/a") => (n === "n/a" ? n : n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0");
 
@@ -25,6 +26,24 @@ export const signedChange = (n: number | "n/a") => (n === "n/a" ? n : n > 0 ? `+
 export function lowerThirdBox(lt: Pick<LT, "x" | "y" | "scale">) {
   const w = LOWER_THIRD_W * lt.scale, h = LOWER_THIRD_H * lt.scale;
   return { left: ((1920 - w) * lt.x) / 100, top: ((1080 - h) * lt.y) / 100, w, h };
+}
+
+/**
+ * Number box colours: a race whose DRAW is in JRA colours (every Japanese race) takes the runner's waku
+ * colour from its draw (no draw written: from the horse number, as JRA does); any other race keeps its NO. colours.
+ */
+export function lowerThirdColors(race: Race, runner: Runner) {
+  const S = race.style, n = race.runners.length;
+  if (S.drawScheme !== "jra") return boxColors(S.numberScheme, runner.number, runner.number, n, S, true);
+  return runner.draw == null ? boxColors("jra", runner.number, runner.number, n, S, true)
+    : boxColors("jra", drawOf(S, runner.number, runner.draw, n), runner.number, n, S, false);
+}
+
+/** Age + sex chip ("3G"), when the race shows it and the runner has either. */
+function AgeSex({ race, runner, className }: { race: Race; runner: Runner; className: string }) {
+  if (!race.style.show.ageSex || (runner.age == null && runner.sex == null)) return null;
+  return <span data-testid="lt-age" className={cx("flex flex-none items-center justify-center rounded-md px-3 leading-none font-bold text-scene", className)}
+    style={{ background: runner.sex ? SEX_BG[runner.sex] : "#FFFFFF" }}>{runner.age ?? ""}{runner.sex ?? ""}</span>;
 }
 
 /** The runner the lower third shows, or null when it is hidden (or the horse is gone / scratched). */
@@ -37,7 +56,7 @@ export function lowerThirdRunner(races: Race[], lt: LT): { race: Race; runner: R
 
 function Plate({ race, runner }: { race: Race; runner: Runner }) {
   const S = race.style;
-  const colors = boxColors(S.numberScheme, runner.number, runner.number, race.runners.length, S, true);
+  const colors = lowerThirdColors(race, runner);
   const hasBody = runner.horseWeight != null;
   const showNo = !race.drawPending;
   return (
@@ -51,7 +70,7 @@ function Plate({ race, runner }: { race: Race; runner: Runner }) {
       {showNo && <span className={cx("row-span-2 flex items-center justify-center text-[84px] leading-none font-bold", !colors && "bg-scene shadow-[inset_0_0_0_4px_#fff]")}
         style={{ ...numberFont, ...(colors && { background: colors[0], color: colors[1], ...boxExtra(colors) }) }}>{runner.number}</span>}
       {/* horse */}
-      <span className="flex min-w-0 items-center gap-4 px-6">
+      <span className="flex min-w-0 items-baseline gap-4 px-6 pt-[22px]">
         {S.show.horseFlag && <Flag code={runner.horseCountry} className="h-[34px] w-[51px]" />}
         <FitText className="text-[60px] leading-none font-bold">
           <span data-testid="lt-horse">{runner.name.toUpperCase()}</span>
@@ -59,10 +78,11 @@ function Plate({ race, runner }: { race: Race; runner: Runner }) {
       </span>
       {/* body weight and its change */}
       <span data-testid="lt-body" className="flex items-baseline justify-end gap-2 bg-navy/45 px-6 pt-[22px] leading-none font-bold">
+        <AgeSex race={race} runner={runner} className="mr-3 mb-[16px] h-[42px] min-w-[70px] self-end text-[32px]" />
         {hasBody && <>
           <span className="text-[60px]">{runner.horseWeight}</span>
           <span className="text-[30px] font-medium text-home-date">kg</span>
-          {runner.horseWeightChange != null && <span data-testid="lt-change" className="ml-3 text-[48px] text-yellow">{signedChange(runner.horseWeightChange)}</span>}
+          {runner.horseWeightChange != null && <span data-testid="lt-change" className="ml-3 text-[48px] text-yellow" style={{ color: changeColor(runner.horseWeightChange) }}>{signedChange(runner.horseWeightChange)}</span>}
         </>}
       </span>
       {/* jockey */}
@@ -89,7 +109,7 @@ function Plate({ race, runner }: { race: Race; runner: Runner }) {
 const tvText = "[paint-order:stroke_fill] [-webkit-text-stroke:7px_#1b1b1b] [text-shadow:3px_4px_0_rgb(0_0_0/.55)]";
 const TV_TOP = 92;
 const TV_BOX = 120;
-const TV_SIDE = 400;
+const TV_SIDE = 440;
 const SLANT = 34;
 /** Weight carried as the TV writes it: 53, 57.5 */
 const carried = (w: number) => (Number.isInteger(w) ? String(w) : w.toFixed(1));
@@ -100,8 +120,7 @@ const carried = (w: number) => (Number.isInteger(w) ? String(w) : w.toFixed(1));
  * change in pale blue on a dark slanted panel, and jockey + weight carried on the lighter line below.
  */
 function TvPlate({ race, runner }: { race: Race; runner: Runner }) {
-  const S = race.style;
-  const colors = boxColors(S.numberScheme, runner.number, runner.number, race.runners.length, S, true) ?? (["#0A056B", "#FFFFFF"] as const);
+  const colors = lowerThirdColors(race, runner) ?? (["#0A056B", "#FFFFFF"] as const);
   // before the draw there is no number box: the name starts at the left edge
   const textLeft = race.drawPending ? 28 : TV_BOX + SLANT + 20;
   return (
@@ -127,8 +146,9 @@ function TvPlate({ race, runner }: { race: Race; runner: Runner }) {
         {runner.horseWeight != null && <>
           <span className={cx("text-[68px] text-[#FFF6B8]", tvText)}>{runner.horseWeight}</span>
           <span className={cx("text-[36px] text-[#FFF6B8]", tvText)}>kg</span>
-          {runner.horseWeightChange != null && <span data-testid="lt-change" className={cx("ml-7 text-[58px] text-[#C9DCFF]", tvText)}>{signedChange(runner.horseWeightChange)}</span>}
+          {runner.horseWeightChange != null && <span data-testid="lt-change" className={cx("ml-7 text-[58px] text-[#C9DCFF]", tvText)} style={{ color: changeColor(runner.horseWeightChange) }}>{signedChange(runner.horseWeightChange)}</span>}
         </>}
+        <AgeSex race={race} runner={runner} className="ml-auto h-[56px] min-w-[84px] text-[44px]" />
       </span>
       {/* jockey */}
       <span className="absolute bottom-0 flex items-center" style={{ left: textLeft, right: TV_SIDE + 10, top: TV_TOP }}>

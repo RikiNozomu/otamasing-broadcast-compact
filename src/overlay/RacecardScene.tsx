@@ -50,7 +50,7 @@ const numCell = cx(cell, "justify-center gap-1.5 whitespace-nowrap bg-band px-2 
 /** Age+sex chip colour: pink = filly/mare, light blue = colt/horse, grey = gelding. */
 export const SEX_BG: Record<Sex, string> = { F: "#F4A9B6", M: "#F4A9B6", C: "#9CC8F2", H: "#9CC8F2", G: "#B9C0CF" };
 /** Body weight change colour: gain red, loss light blue (Nopphorn's ask; the only red besides the G1 badge). */
-const changeColor = (n: number | "n/a") => (n === "n/a" || n === 0 ? undefined : n > 0 ? "#FF6B6B" : "#7CC4FF");
+export const changeColor = (n: number | "n/a") => (n === "n/a" || n === 0 ? undefined : n > 0 ? "#FF6B6B" : "#7CC4FF");
 const signed = (n: number | "n/a") => (n === "n/a" ? n : n > 0 ? `+${n}` : String(n));
 
 export function RacecardScene({ race }: { race: Race }) {

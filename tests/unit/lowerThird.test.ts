@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { exportFile, mergeImport, parseFile, type AppData } from "../../src/lib/model";
 import { sampleData } from "../../src/lib/sample";
-import { lowerThirdBox, lowerThirdRunner, signedChange } from "../../src/overlay/LowerThird";
+import { boxColors } from "@otamasing/broadcast-shared/lib/colors";
+import { lowerThirdBox, lowerThirdColors, lowerThirdRunner, signedChange } from "../../src/overlay/LowerThird";
 
 const withLt = (patch: Partial<AppData["lowerThird"]>): AppData => {
   const d = sampleData();
@@ -20,6 +21,16 @@ describe("lower third", () => {
     expect(lowerThirdRunner(d.races, { ...d.lowerThird, raceId: "sample-11", number: 9 })?.runner.number).toBe(9);
     expect(lowerThirdRunner(d.races, { ...d.lowerThird, raceId: "sample-11", number: 6 })).toBeNull(); // scratched
     expect(lowerThirdRunner(d.races, { ...d.lowerThird, raceId: "gone", number: 1 })).toBeNull();
+  });
+  it("a JRA-draw race colours the number box by the runner's waku; other races keep their NO. colours", () => {
+    const race = structuredClone(sampleData().races[0]);
+    race.style.drawScheme = "jra"; race.style.numberScheme = "plain"; race.style.autoDraw = false;
+    const n = race.runners.length, S = race.style;
+    const r = { ...race.runners[0], number: 1, draw: 7 };
+    expect(lowerThirdColors(race, r)).toEqual(boxColors("jra", 7, 1, n, S, false));
+    expect(lowerThirdColors(race, { ...r, draw: null })).toEqual(boxColors("jra", 1, 1, n, S, true));
+    race.style.drawScheme = "hk";
+    expect(lowerThirdColors(race, r)).toEqual(boxColors("plain", 1, 1, n, S, true));
   });
   it("writes the weight change with a sign", () => {
     expect([signedChange(4), signedChange(0), signedChange(-4), signedChange("n/a")]).toEqual(["+4", "±0", "−4", "n/a"]);
