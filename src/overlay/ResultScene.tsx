@@ -32,7 +32,7 @@ const ink = (locked: boolean, at: number) => ({
 });
 
 /**
- * The LED "FINAL" board right under the logo, always there on the result page: dark (lights off) until the
+ * The LED "FINAL" board right under the logo, always there on the result page: a black screen (lights off) until the
  * result is official, then lit bright red (dock switch). Red is allowed here only because it copies the course's own result board.
  */
 export function FinalBoard({ on }: { on: boolean }) {
@@ -41,10 +41,8 @@ export function FinalBoard({ on }: { on: boolean }) {
   return (
     <div data-testid="final" data-on={on ? "" : undefined}
       className="absolute top-[104px] right-[60px] w-[300px] bg-[#1C1D21] p-[8px] shadow-[0_6px_18px_rgb(0_0_0/.45)]">
-      <div className="relative flex h-[104px] items-center justify-center overflow-hidden bg-[#3A1513]">
-        {/* lights off: dark panel with the letters barely showing */}
-        <span className="relative font-display text-[92px] leading-none font-bold tracking-[.04em] text-[#5A2420]">FINAL</span>
-        {/* lights on */}
+      <div className="relative flex h-[104px] items-center justify-center overflow-hidden bg-[#0B0B0D]">
+        {/* lights on (off = the black screen behind) */}
         <motion.div initial={false} animate={lit} className="absolute inset-0 flex items-center justify-center bg-[#FF1E12] shadow-[inset_0_0_18px_rgb(120_0_0/.35)]">
           <span className="font-display text-[92px] leading-none font-bold tracking-[.04em] text-white [text-shadow:0_0_6px_rgb(255_255_255/.85),0_0_16px_rgb(255_200_190/.6)]">FINAL</span>
         </motion.div>
