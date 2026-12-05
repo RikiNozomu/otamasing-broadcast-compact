@@ -18,7 +18,7 @@ import { SEX_BG, changeColor } from "./RacecardScene";
 const EASE = [0.65, 0, 0.35, 1] as const;
 const TOP_H = 92;
 const BOX_W = 130;
-const SIDE_W = 330;
+const SIDE_W = 380;
 /** "+4", "±0", "-2" (with a real minus sign) */
 export const signedChange = (n: number | "n/a") => (n === "n/a" ? n : n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0");
 
@@ -75,10 +75,10 @@ function Plate({ race, runner }: { race: Race; runner: Runner }) {
         <FitText className="text-[60px] leading-none font-bold">
           <span data-testid="lt-horse">{runner.name.toUpperCase()}</span>
         </FitText>
-        <AgeSex race={race} runner={runner} className="h-[52px] min-w-[80px] text-[40px]" />
       </span>
       {/* body weight and its change */}
       <span data-testid="lt-body" className="flex items-baseline justify-end gap-2 bg-navy/45 px-6 pt-[22px] leading-none font-bold">
+        <AgeSex race={race} runner={runner} className="mr-3 h-[52px] min-w-[80px] self-center text-[40px]" />
         {hasBody && <>
           <span className="text-[60px]">{runner.horseWeight}</span>
           <span className="text-[30px] font-medium text-home-date">kg</span>
@@ -109,7 +109,7 @@ function Plate({ race, runner }: { race: Race; runner: Runner }) {
 const tvText = "[paint-order:stroke_fill] [-webkit-text-stroke:7px_#1b1b1b] [text-shadow:3px_4px_0_rgb(0_0_0/.55)]";
 const TV_TOP = 92;
 const TV_BOX = 120;
-const TV_SIDE = 400;
+const TV_SIDE = 440;
 const SLANT = 34;
 /** Weight carried as the TV writes it: 53, 57.5 */
 const carried = (w: number) => (Number.isInteger(w) ? String(w) : w.toFixed(1));
@@ -139,7 +139,6 @@ function TvPlate({ race, runner }: { race: Race; runner: Runner }) {
       {/* horse */}
       <span className="absolute top-0 flex items-center" style={{ left: textLeft, right: TV_SIDE + 10, height: TV_TOP }}>
         <FitText className={cx("text-[72px] leading-[1.15]", tvText)}><span data-testid="lt-horse">{runner.name}</span></FitText>
-        <AgeSex race={race} runner={runner} className="ml-4 h-[56px] min-w-[84px] text-[44px]" />
       </span>
       {/* body weight and change on a dark slanted panel */}
       <span data-testid="lt-body" className="absolute top-0 right-0 flex items-center gap-1 pr-6 pl-[60px] leading-none"
@@ -149,6 +148,7 @@ function TvPlate({ race, runner }: { race: Race; runner: Runner }) {
           <span className={cx("text-[36px] text-[#FFF6B8]", tvText)}>kg</span>
           {runner.horseWeightChange != null && <span data-testid="lt-change" className={cx("ml-7 text-[58px] text-[#C9DCFF]", tvText)} style={{ color: changeColor(runner.horseWeightChange) }}>{signedChange(runner.horseWeightChange)}</span>}
         </>}
+        <AgeSex race={race} runner={runner} className="ml-auto h-[56px] min-w-[84px] text-[44px]" />
       </span>
       {/* jockey */}
       <span className="absolute bottom-0 flex items-center" style={{ left: textLeft, right: TV_SIDE + 10, top: TV_TOP }}>
