@@ -31,6 +31,28 @@ const ink = (locked: boolean, at: number) => ({
   transition: { color: locked ? { duration: 0.2, delay: 0.05 + at * 0.35 } : { duration: 0.2, delay: 0.05 + (1 - at) * 0.3 } },
 });
 
+/**
+ * The red LED "FINAL" board right under the logo, shown once the result is official (dock switch).
+ * Red is allowed here only because it copies the course's own result board.
+ */
+export function FinalBoard({ on }: { on: boolean }) {
+  return (
+    <AnimatePresence>
+      {on && (
+        <motion.div key="final" data-testid="final" initial={{ opacity: 0, scaleY: 0.2 }} animate={{ opacity: 1, scaleY: 1 }} exit={{ opacity: 0, scaleY: 0.2 }}
+          transition={{ duration: 0.35, ease: EASE }}
+          className="absolute top-[100px] right-[60px] w-48 bg-[#2B2D31] p-[6px] shadow-[0_6px_18px_rgb(0_0_0/.45)]">
+          <div className="relative flex h-[64px] items-center justify-center overflow-hidden bg-[#D9261C] shadow-[inset_0_0_14px_rgb(0_0_0/.45)]">
+            <span className="relative font-display text-[56px] leading-none font-bold tracking-[.04em] text-white [text-shadow:0_0_6px_rgb(255_255_255/.85),0_0_16px_rgb(255_200_190/.6)]">FINAL</span>
+            {/* LED scanlines over the text too */}
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(to_bottom,rgb(0_0_0/.22)_0_1px,transparent_1px_4px)]" />
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export function ResultScene({ race }: { race: Race }) {
   const S = race.style, show = S.show, n = race.runners.length;
   // the page on screen (pages take turns by themselves when auto is on)
@@ -84,6 +106,7 @@ export function ResultScene({ race }: { race: Race }) {
           {rows.length === 0 && <div className="py-6 text-center font-display text-[40px] font-semibold text-white/70 uppercase">Result to follow</div>}
         </div>
       </div>
+      <FinalBoard on={race.result.final} />
       <PageCount page={page} count={pageCount} />
     </div>
   );
