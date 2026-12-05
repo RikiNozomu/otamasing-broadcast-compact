@@ -1097,6 +1097,14 @@
               ],
               "default": "brand"
             },
+            "colors": {
+              "type": "string",
+              "enum": [
+                "number",
+                "draw"
+              ],
+              "default": "number"
+            },
             "raceId": {
               "type": [
                 "string",
@@ -1153,9 +1161,23 @@
               "enum": [
                 "waiting",
                 "live",
+                "result",
                 "finished"
               ],
               "default": "waiting"
+            },
+            "statuses": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "enum": [
+                  "waiting",
+                  "live",
+                  "result",
+                  "finished"
+                ]
+              },
+              "default": {}
             },
             "hidden": {
               "type": "boolean",

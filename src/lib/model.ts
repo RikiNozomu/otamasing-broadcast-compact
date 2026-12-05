@@ -198,6 +198,8 @@ export const LOWER_THIRD_LOOKS = ["brand", "tv"] as const;
 export type LowerThirdLook = (typeof LOWER_THIRD_LOOKS)[number];
 export const LowerThirdSchema = z.object({
   look: z.enum(LOWER_THIRD_LOOKS).default("brand"),
+  /** number box colours, as on Race Now: "number" = the race's NO. scheme, "draw" = its DRAW scheme (JRA waku) */
+  colors: z.enum(["number", "draw"]).default("number"),
   raceId: z.string().nullable().default(null),
   number: z.number().int().min(1).max(MAX_RUNNERS).nullable().default(null),
   x: z.number().min(0).max(100).default(4),
@@ -212,7 +214,8 @@ export const newLowerThird = (): LowerThird => LowerThirdSchema.parse({});
  * (the band between the race video above and below). It has its own Browser Source (#/race-now) and is
  * run from the dock. `raceId` null = no race picked (the box shows the logo and the clock only).
  * `x`/`y` place the box in the room it leaves on the 1920x1080 screen, `scale` is its size (1 = 1760x500 px).
- * `status` is where the picked race is: waiting (a countdown to its post time, "SOON" once it is reached), live or finished.
+ * `status` is where the picked race is: waiting (a countdown to its post time, "SOON" once it is reached), live, result (run, waiting for the result) or finished.
+ * `statuses` remembers each race's last status, so picking a race again brings its status back.
  * `hidden` takes the box off the screen (the picks stay); `highlight` = runner numbers lit up in yellow (the rest dim).
  * `tz` is the time zone the races' post times are written in (Japan time for JRA, Thai time for Thai racing);
  * the clock on the empty box is always Thai time.
@@ -221,13 +224,14 @@ export const RACE_NOW_W = 1760;
 export const RACE_NOW_H = 500;
 export const RACE_NOW_TZ = ["th", "jp"] as const;
 export type RaceNowTz = (typeof RACE_NOW_TZ)[number];
-export const RACE_NOW_STATUS = ["waiting", "live", "finished"] as const;
+export const RACE_NOW_STATUS = ["waiting", "live", "result", "finished"] as const;
 /** Number box colours on Race Now: "number" = the race's NO. scheme, "draw" = its DRAW scheme by gate (JRA waku). */
 export const RACE_NOW_COLORS = ["number", "draw"] as const;
 export type RaceNowStatus = (typeof RACE_NOW_STATUS)[number];
 export const RaceNowSchema = z.object({
   raceId: z.string().nullable().default(null),
   status: z.enum(RACE_NOW_STATUS).default("waiting"),
+  statuses: z.record(z.string(), z.enum(RACE_NOW_STATUS)).default({}),
   hidden: z.boolean().default(false),
   highlight: z.array(z.number().int().min(1).max(MAX_RUNNERS)).default([]),
   tz: z.enum(RACE_NOW_TZ).default("jp"),
@@ -398,7 +402,7 @@ export function mergeRaceData(cur: AppData, file: z.output<typeof FileSchema>): 
 
 /** The Race Now box after an import: place, size and clock from the file (if it has them); empty when its race is gone. */
 export function raceNowAfter(cur: RaceNow, races: Race[], fromFile?: RaceNow): RaceNow {
-  const rn = fromFile ? { ...fromFile, raceId: cur.raceId, status: cur.status, hidden: cur.hidden, highlight: cur.highlight } : cur;
+  const rn = fromFile ? { ...fromFile, raceId: cur.raceId, status: cur.status, statuses: cur.statuses, hidden: cur.hidden, highlight: cur.highlight } : cur;
   return rn.raceId == null || races.some((r) => r.id === rn.raceId) ? rn : { ...rn, raceId: null, highlight: [] };
 }
 
@@ -413,7 +417,7 @@ export function exportFile(data: AppData, only?: string): FileInput {
   return only
     ? { version: 1, races }
     : { version: 1, races, horses: data.horses, horseSettings: data.horseSettings, home: data.home, active: data.active, transition: data.transition,
-        lowerThird: { ...data.lowerThird, raceId: null, number: null }, raceNow: { ...data.raceNow, raceId: null, status: "waiting", hidden: false, highlight: [] } };
+        lowerThird: { ...data.lowerThird, raceId: null, number: null }, raceNow: { ...data.raceNow, raceId: null, status: "waiting", statuses: {}, hidden: false, highlight: [] } };
 }
 
 /** A file with just one horse (from the ม้า tab). */

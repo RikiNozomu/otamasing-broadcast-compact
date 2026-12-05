@@ -13,6 +13,7 @@ import { Stage } from "../overlay/Stage";
 import { LowerThird, lowerThirdBox } from "../overlay/LowerThird";
 
 const LOOK_LABEL = { brand: "แบบโอตะม้าซิ่ง", tv: "แบบทีวีญี่ปุ่น" } as const;
+const COLORS_LABEL = { number: "ตามเบอร์", draw: "ตามซอง" } as const;
 const PRESETS: [string, Pick<LT, "x" | "y">][] = [["ล่างซ้าย", { x: 4, y: 90 }], ["ล่างกลาง", { x: 50, y: 90 }], ["ล่างขวา", { x: 96, y: 90 }], ["บนซ้าย", { x: 4, y: 8 }]];
 
 export function LowerThirdSection() {
@@ -62,6 +63,13 @@ export function LowerThirdSection() {
           <Button key={k} variant={lt.look === k ? "primary" : "default"} aria-pressed={lt.look === k} data-look={k} className="px-2.5 py-[3px] text-xs" onClick={() => set({ look: k })}>{LOOK_LABEL[k]}</Button>
         ))}
       </div>
+      <div className="flex flex-wrap items-center gap-1.5 text-[13px]" role="group" aria-label="สีช่องเบอร์ม้า">
+        <span className="mr-1">สีช่องเบอร์</span>
+        {(["number", "draw"] as const).map((k) => (
+          <Button key={k} variant={lt.colors === k ? "primary" : "default"} aria-pressed={lt.colors === k} data-lt-colors={k} className="px-2.5 py-[3px] text-xs" onClick={() => set({ colors: k })}>{COLORS_LABEL[k]}</Button>
+        ))}
+      </div>
+      <span className={hintClass}>ตามเบอร์ = สีช่อง NO. ของเรส · ตามซอง = สีช่อง DRAW ของเรส (เรส JRA ได้สีซอง 1–8)</span>
       <div className="relative aspect-video w-full overflow-hidden border border-line bg-[repeating-conic-gradient(#1a1d38_0_25%,#10132B_0_50%)] bg-size-[24px_24px]" data-testid="lt-preview">
         <Stage>
           {/* where the plate goes, also while it is hidden */}
