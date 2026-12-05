@@ -386,6 +386,22 @@ test("result page: 10 rows a page, locked horses stay on top with the yellow bar
   await expect(live.locator("[data-no='9'] [data-testid=margin]")).toHaveText("¾2½");
 });
 
+test("result page: the FINAL board under the logo lights up with its switch", async ({ context }) => {
+  const { dock, overlay } = await open(context);
+  await dock.getByLabel("ตั้งผล 11R Sample Cup เป็น Active").click();
+  const live = overlay.locator("[data-layer][data-active] [data-testid=result]");
+  const board = live.locator("[data-testid=final]");
+  await expect(board).toHaveCount(1);
+  await expect(board).not.toHaveAttribute("data-on");
+  await dock.getByRole("button", { name: "แก้ไข 11R Sample Cup" }).click();
+  await dock.getByRole("tab", { name: "ผล" }).click();
+  await dock.getByTestId("result-final").click();
+  await expect(dock.getByTestId("result-final")).toHaveAttribute("aria-checked", "true");
+  await expect(board).toHaveAttribute("data-on", "");
+  await dock.getByTestId("result-final").click();
+  await expect(board).not.toHaveAttribute("data-on");
+});
+
 test("result pages take turns by themselves every x seconds", async ({ context }) => {
   const { dock, overlay } = await open(context);
   await dock.getByLabel("ตั้งผล 11R Sample Cup เป็น Active").click();

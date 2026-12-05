@@ -31,6 +31,28 @@ const ink = (locked: boolean, at: number) => ({
   transition: { color: locked ? { duration: 0.2, delay: 0.05 + at * 0.35 } : { duration: 0.2, delay: 0.05 + (1 - at) * 0.3 } },
 });
 
+/**
+ * The LED "FINAL" board right under the logo, always there on the result page: a black screen (lights off) until the
+ * result is official, then lit bright red (dock switch). Red is allowed here only because it copies the course's own result board.
+ */
+export function FinalBoard({ on }: { on: boolean }) {
+  // the lights flicker on, and go straight off
+  const lit = on ? { opacity: [0, 1, 0.3, 1, 0.6, 1], transition: { duration: 0.45, times: [0, 0.15, 0.3, 0.5, 0.7, 1] } } : { opacity: 0, transition: { duration: 0.15 } };
+  return (
+    <div data-testid="final" data-on={on ? "" : undefined}
+      className="absolute top-[104px] right-[60px] w-[300px] bg-[#1C1D21] p-[8px] shadow-[0_6px_18px_rgb(0_0_0/.45)]">
+      <div className="relative flex h-[104px] items-center justify-center overflow-hidden bg-[#0B0B0D]">
+        {/* lights on (off = the black screen behind) */}
+        <motion.div initial={false} animate={lit} className="absolute inset-0 flex items-center justify-center bg-[#FF1E12] shadow-[inset_0_0_18px_rgb(120_0_0/.35)]">
+          <span className="font-display text-[92px] leading-none font-bold tracking-[.04em] text-white [text-shadow:0_0_6px_rgb(255_255_255/.85),0_0_16px_rgb(255_200_190/.6)]">FINAL</span>
+        </motion.div>
+        {/* LED scanlines over everything */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(to_bottom,rgb(0_0_0/.2)_0_1px,transparent_1px_5px)]" />
+      </div>
+    </div>
+  );
+}
+
 export function ResultScene({ race }: { race: Race }) {
   const S = race.style, show = S.show, n = race.runners.length;
   // the page on screen (pages take turns by themselves when auto is on)
@@ -84,6 +106,7 @@ export function ResultScene({ race }: { race: Race }) {
           {rows.length === 0 && <div className="py-6 text-center font-display text-[40px] font-semibold text-white/70 uppercase">Result to follow</div>}
         </div>
       </div>
+      <FinalBoard on={race.result.final} />
       <PageCount page={page} count={pageCount} />
     </div>
   );

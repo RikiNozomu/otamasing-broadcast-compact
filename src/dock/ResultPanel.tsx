@@ -65,6 +65,7 @@ export function ResultPanel({ race }: { race: Race }) {
   return (
     <div className="grid gap-3" role="tabpanel" aria-labelledby="sub-result">
       <Section title="หน้าที่แสดงบนจอ">
+        <Switch on={race.result.final} label="ผลเป็นทางการ (ไฟป้าย FINAL ติด)" testId="result-final" onToggle={() => setView((v) => ({ ...v, final: !v.final }))} />
         <div className="flex flex-wrap gap-1" role="group" aria-label="เลือกหน้าผล">
           {Array.from({ length: page.pageCount }, (_, i) => (
             <button key={i} type="button" data-page={i + 1} aria-pressed={page.page === i}

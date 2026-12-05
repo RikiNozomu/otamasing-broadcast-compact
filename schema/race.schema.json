@@ -281,6 +281,10 @@
                   "since": {
                     "type": "number",
                     "default": 0
+                  },
+                  "final": {
+                    "type": "boolean",
+                    "default": false
                   }
                 },
                 "additionalProperties": false,

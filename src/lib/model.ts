@@ -90,6 +90,8 @@ export const ResultViewSchema = z.object({
   auto: z.boolean().default(false),
   seconds: z.number().min(1).max(600).default(5),
   since: z.number().default(0),
+  /** The FINAL board under the logo is lit (results are official); off = lights off. */
+  final: z.boolean().default(false),
 });
 export type ResultView = z.infer<typeof ResultViewSchema>;
 export const newResult = (): ResultView => ResultViewSchema.parse({});
