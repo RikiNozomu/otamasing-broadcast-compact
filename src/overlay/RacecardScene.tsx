@@ -4,7 +4,7 @@
  * the left one after another and the next ones slide in from the right.
  */
 import { AnimatePresence, motion } from "motion/react";
-import type { Race, Runner } from "../lib/model";
+import type { Race, Runner, Sex } from "../lib/model";
 import { boxColors, boxExtra, drawOf, numberFont, favColor } from "@otamasing/broadcast-shared/lib/colors";
 import { ordinal } from "../lib/labels";
 import { useCardPage } from "../lib/cardPages";
@@ -47,6 +47,10 @@ export function NumberBox({ colors, value, hl }: { colors: readonly [string, str
 /** A number cell (horse weight, weight carried): centred on the same dark band. */
 const numCell = cx(cell, "justify-center gap-1.5 whitespace-nowrap bg-band px-2 font-display text-[36px] font-bold");
 /** "+4", "0", "-2" */
+/** Age+sex chip colour: pink = filly/mare, light blue = colt/horse, grey = gelding. */
+export const SEX_BG: Record<Sex, string> = { F: "#F4A9B6", M: "#F4A9B6", C: "#9CC8F2", H: "#9CC8F2", G: "#B9C0CF" };
+/** Body weight change colour: gain red, loss light blue (Nopphorn's ask; the only red besides the G1 badge). */
+const changeColor = (n: number | "n/a") => (n === "n/a" || n === 0 ? undefined : n > 0 ? "#FF6B6B" : "#7CC4FF");
 const signed = (n: number | "n/a") => (n === "n/a" ? n : n > 0 ? `+${n}` : String(n));
 
 export function RacecardScene({ race }: { race: Race }) {
@@ -56,8 +60,9 @@ export function RacecardScene({ race }: { race: Race }) {
   const { rows, page, pageCount } = useCardPage(race);
   // a weight column shows only when it is switched on and some horse of the race has the value
   const showHorseWeight = show.horseWeight && race.runners.some((h) => h.horseWeight != null);
+  const showAgeSex = show.ageSex && race.runners.some((h) => h.age != null || h.sex != null);
   const showWeight = show.weight && race.runners.some((h) => h.weight != null);
-  const cols = [showDraw ? `${BOX_W}px` : null, showNo ? `${BOX_W}px` : null, "minmax(0,1.3fr)", showHorseWeight ? "200px" : null, "minmax(0,1fr)", showWeight ? "130px" : null].filter(Boolean).join(" ");
+  const cols = [showDraw ? `${BOX_W}px` : null, showNo ? `${BOX_W}px` : null, "minmax(0,1.3fr)", showAgeSex ? "120px" : null, showHorseWeight ? "200px" : null, "minmax(0,1fr)", showWeight ? "130px" : null].filter(Boolean).join(" ");
   // the bar covers HORSE to the end of the row
   const barLeft = (showDraw ? BOX_W + GAP : 0) + (showNo ? BOX_W + GAP : 0), barWidth = TABLE_W - barLeft;
   const highlightOf = useHighlight(race.highlight);
@@ -78,10 +83,17 @@ export function RacecardScene({ race }: { race: Race }) {
           <FitText className="relative" strike={h.scratched}>{h.name.toUpperCase()}</FitText>
           {show.fav && h.fav && !h.scratched ? <span className={cx(pill, "relative h-8 flex-none px-3 text-[24px] text-scene")} style={{ background: favColor(h.fav) }}>{ordinal(h.fav)}</span> : null}
         </motion.span>
+        {showAgeSex && (
+          <motion.span data-testid="age-sex" initial={false} {...hl.ink(true)} className={numCell}>
+            {(h.age != null || h.sex != null) && (
+              <span className={cx(pill, "relative h-[50px] min-w-[76px] px-3 text-[34px] text-scene")} style={{ background: h.sex ? SEX_BG[h.sex] : "#FFFFFF" }}>{h.age ?? ""}{h.sex ?? ""}</span>
+            )}
+          </motion.span>
+        )}
         {showHorseWeight && (
           <motion.span data-testid="horse-weight" initial={false} {...hl.ink(true)} className={numCell}>
             {h.horseWeight != null && <span className="relative">{h.horseWeight}</span>}
-            {h.horseWeight != null && h.horseWeightChange != null && <span className="relative text-[26px] font-medium">({signed(h.horseWeightChange)})</span>}
+            {h.horseWeight != null && h.horseWeightChange != null && <span className="relative text-[26px] font-medium" style={{ color: hl.on ? undefined : changeColor(h.horseWeightChange) }}>({signed(h.horseWeightChange)})</span>}
           </motion.span>
         )}
         <motion.span data-testid="jockey" initial={false} {...hl.ink(true)} className={cx(band, "font-medium")}>
@@ -102,7 +114,7 @@ export function RacecardScene({ race }: { race: Race }) {
       <RaceTitle race={race} />
       <div className="absolute grid content-start" style={{ left: SIDE, top: TABLE_TOP, width: TABLE_W }}>
         <div data-testid="table-head" className={headClass} style={{ gridTemplateColumns: cols }}>
-          {showDraw && <span>DRAW</span>}{showNo && <span>NO.</span>}<span className={headLeft}>HORSE</span>{showHorseWeight && <span>HORSE WT.</span>}<span className={headLeft}>JOCKEY</span>{showWeight && <span>WEIGHT</span>}
+          {showDraw && <span>DRAW</span>}{showNo && <span>NO.</span>}<span className={headLeft}>HORSE</span>{showAgeSex && <span>AGE</span>}{showHorseWeight && <span>HORSE WT.</span>}<span className={headLeft}>JOCKEY</span>{showWeight && <span>WEIGHT</span>}
         </div>
         <div className="relative grid content-start" data-testid="runner-rows">
           <AnimatePresence initial={false} mode="popLayout">

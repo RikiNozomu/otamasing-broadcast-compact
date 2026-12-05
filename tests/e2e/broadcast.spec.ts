@@ -88,16 +88,16 @@ test("edits in the dock reach the overlay: name, round, highlight, toggles, flag
   await expect(noBox).toHaveCSS("background-color", "rgb(192, 15, 12)");
   await expect(noBox).toHaveCSS("box-shadow", /255, 255, 255/);
   await dock.getByTestId("show-draw").click();
-  await expect(overlay.locator("[data-layer][data-active] [data-testid=table-head] span")).toHaveText(["NO.", "HORSE", "HORSE WT.", "JOCKEY", "WEIGHT"]);
+  await expect(overlay.locator("[data-layer][data-active] [data-testid=table-head] span")).toHaveText(["NO.", "HORSE", "AGE", "HORSE WT.", "JOCKEY", "WEIGHT"]);
 });
 
 test("draw not announced yet: the racecard and lower third show only the horses, no NO. / DRAW boxes", async ({ context }) => {
   const { dock, overlay } = await open(context);
   const head = overlay.locator("[data-layer][data-active] [data-testid=table-head] span");
-  await expect(head).toHaveText(["DRAW", "NO.", "HORSE", "HORSE WT.", "JOCKEY", "WEIGHT"]);
+  await expect(head).toHaveText(["DRAW", "NO.", "HORSE", "AGE", "HORSE WT.", "JOCKEY", "WEIGHT"]);
   await dock.getByRole("button", { name: "แก้ไข 11R Sample Cup" }).click();
   await dock.getByTestId("draw-pending").click();
-  await expect(head).toHaveText(["HORSE", "HORSE WT.", "JOCKEY", "WEIGHT"]);
+  await expect(head).toHaveText(["HORSE", "AGE", "HORSE WT.", "JOCKEY", "WEIGHT"]);
   await expect(overlay.locator("[data-layer][data-active] [data-testid=racecard]")).toHaveAttribute("data-draw-pending", "true");
   // the row starts with the horse name, and the highlight bar starts there too
   const row = overlay.locator("[data-layer][data-active] [data-no='9']");
@@ -117,7 +117,7 @@ test("draw not announced yet: the racecard and lower third show only the horses,
   await expect(plate.getByText("3", { exact: true })).toHaveCount(0);
   await dock.getByRole("tab", { name: "การแข่งขัน" }).click();
   await dock.getByTestId("draw-pending").click();
-  await expect(head).toHaveText(["DRAW", "NO.", "HORSE", "HORSE WT.", "JOCKEY", "WEIGHT"]);
+  await expect(head).toHaveText(["DRAW", "NO.", "HORSE", "AGE", "HORSE WT.", "JOCKEY", "WEIGHT"]);
 });
 
 test("a moving highlight bar is never hidden behind the row backgrounds", async ({ context }) => {
@@ -898,4 +898,28 @@ test("race now: its own page (#/race-now), run from the overview; logo + clock u
   await dock.locator("#rn-y").fill("0");
   await dock.locator("#rn-scale").fill("0.5");
   await expect(page.getByTestId("race-now-box")).toHaveAttribute("style", /left: 520px; top: 0px;.*scale\(0\.5\)/);
+});
+
+test("racecard: age + sex column between the horse and its body weight, coloured by sex; body weight change red / blue", async ({ context }) => {
+  const { dock, overlay } = await open(context);
+  await dock.getByRole("button", { name: "แก้ไข 11R Sample Cup" }).click();
+  const row = (no: number) => overlay.locator(`[data-layer][data-active] [data-no='${no}']`);
+  await expect(overlay.locator("[data-layer][data-active] [data-testid=table-head] span")).toHaveText(["DRAW", "NO.", "HORSE", "AGE", "HORSE WT.", "JOCKEY", "WEIGHT"]);
+  await dock.getByLabel("อายุม้าเบอร์ 1", { exact: true }).fill("5");
+  await dock.getByLabel("เพศม้าเบอร์ 1", { exact: true }).selectOption("M");
+  await expect(row(1).getByTestId("age-sex")).toHaveText("5M");
+  await expect(row(1).locator("[data-testid=age-sex] span")).toHaveCSS("background-color", "rgb(244, 169, 182)");
+  await dock.getByLabel("เพศม้าเบอร์ 1", { exact: true }).selectOption("H");
+  await expect(row(1).locator("[data-testid=age-sex] span")).toHaveCSS("background-color", "rgb(156, 200, 242)");
+  await dock.getByLabel("เพศม้าเบอร์ 1", { exact: true }).selectOption("G");
+  await expect(row(1).locator("[data-testid=age-sex] span")).toHaveCSS("background-color", "rgb(185, 192, 207)");
+  await dock.getByLabel("น้ำหนักตัวม้าเปลี่ยนเบอร์ 1", { exact: true }).fill("6");
+  await expect(row(1).locator("[data-testid=horse-weight] span").nth(1)).toHaveCSS("color", "rgb(255, 107, 107)");
+  await dock.getByLabel("น้ำหนักตัวม้าเปลี่ยนเบอร์ 1", { exact: true }).fill("-4");
+  await expect(row(1).locator("[data-testid=horse-weight] span").nth(1)).toHaveCSS("color", "rgb(124, 196, 255)");
+  await overlay.screenshot({ path: "test-results/age-sex-racecard.png" });
+  await dock.locator("[data-testid=runner-rows] .runner-row").first().screenshot({ path: "test-results/age-sex-dock.png" });
+  await dock.getByRole("tab", { name: "สไตล์" }).click();
+  await dock.getByTestId("show-ageSex").click();
+  await expect(row(1).getByTestId("age-sex")).toHaveCount(0);
 });

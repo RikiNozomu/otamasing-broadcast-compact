@@ -26,6 +26,10 @@ export const CLASSES = {
 export type RaceClass = keyof typeof CLASSES;
 export const SURFACES = ["Turf", "Dirt", "Jump"] as const;
 export const OUTCOMES = ["dnf", "dq"] as const;
+/** Sex letter of a runner, as in "3G": colt, filly, horse (entire), mare, gelding. */
+export const SEXES = ["C", "F", "H", "M", "G"] as const;
+export type Sex = (typeof SEXES)[number];
+export const SEX_TH: Record<Sex, string> = { C: "ผู้ (≤4 ปี)", F: "เมีย (≤4 ปี)", H: "ผู้", M: "เมีย", G: "ตอน" };
 export type Outcome = (typeof OUTCOMES)[number];
 
 const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/, "สีต้องเป็น #RRGGBB");
@@ -40,6 +44,9 @@ export const RunnerSchema = z.object({
   horseCountry: z.union([country, z.literal("MIHO"), z.literal("RITTO")]).default(""),
   jockeyCountry: country.default(""),
   fav: z.number().int().min(1).max(MAX_RUNNERS).nullable().default(null),
+  /** Age in years and sex letter, shown together as "3G" between the name and the body weight. */
+  age: z.number().int().min(1).max(30).nullable().default(null),
+  sex: z.enum(SEXES).nullable().default(null),
   /** The horse's body weight in kg (e.g. 486) and its change since the last race (e.g. +4), shown on the racecard. */
   horseWeight: z.number().int().min(200).max(800).nullable().default(null),
   /** "n/a" when the last race had no weigh-in, so there is no change to show. */
@@ -61,6 +68,7 @@ export const ShowSchema = z.object({
   grade: z.boolean().default(true),
   class: z.boolean().default(true),
   fav: z.boolean().default(true),
+  ageSex: z.boolean().default(true),
   horseFlag: z.boolean().default(true),
   jockeyFlag: z.boolean().default(true),
   horseWeight: z.boolean().default(true),

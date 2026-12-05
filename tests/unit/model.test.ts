@@ -125,3 +125,14 @@ describe("JSON schema", () => {
     expect(read("schema/race.schema.json")).toBe(buildSchema());
   });
 });
+
+describe("runner age + sex", () => {
+  it("is optional (old files still load) and keeps the values given", () => {
+    const res = parseFile(JSON.stringify({ races: [{ date: "2026-01-01", name: "X", runners: [{ number: 1 }, { number: 2, age: 3, sex: "G" }] }] }));
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.data.races[0].runners[0]).toMatchObject({ age: null, sex: null });
+    expect(res.data.races[0].runners[1]).toMatchObject({ age: 3, sex: "G" });
+    expect(parseFile(JSON.stringify({ races: [{ date: "2026-01-01", name: "X", runners: [{ number: 1, sex: "X" }, { number: 2 }] }] })).ok).toBe(false);
+  });
+});
