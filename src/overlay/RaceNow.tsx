@@ -91,14 +91,9 @@ function Status({ race, status, tz }: { race: Race; status: RaceNowStatus; tz: R
   const now = useNow();
   const post = postAt(race, tz);
   const text = status === "live" ? "LIVE" : status === "result" ? "WAITING RESULT" : status === "finished" ? "FINISHED" : countdownText(post, now);
-  const caption = status === "live" ? "RACE IN PROGRESS" : status === "result" || status === "finished" ? null : text === "SOON" ? "STARTING" : "STARTS IN";
   return (
     <div className="grid justify-items-start gap-2 font-display leading-none" data-testid="race-now-status" data-status={status}>
-      {/* no small line over WAITING RESULT / FINISHED (Nopphorn) */}
-      {caption && <span className="flex items-center gap-3 text-[28px] font-semibold tracking-[.08em] text-home-date">
-        {caption}
-        {status === "waiting" && race.postTime && <span className="bg-white/12 px-2 py-0.5 text-white">POST {race.postTime}</span>}
-      </span>}
+      {/* the big line only: no small line over it (Nopphorn) */}
       <span data-testid="race-now-count" className={cx("flex items-center gap-4 font-bold tabular-nums",
         status === "live" ? "text-[96px] text-white" : status === "result" ? "text-[80px] text-yellow" : status === "finished" ? "text-[80px] text-home-date" : text === "SOON" ? "text-[96px] text-yellow" : "text-[104px] text-white")}>
         {status === "live" && <span aria-hidden="true" className="size-8 animate-pulse rounded-full bg-[#E23B24]" />}
@@ -123,12 +118,9 @@ function RacePanel({ race, status, tz, highlight, byDraw }: { race: Race; status
       initial={{ clipPath: "inset(0 100% 0 0)" }} animate={{ clipPath: "inset(0 0% 0 0)" }} exit={{ clipPath: "inset(0 0 0 100%)" }} transition={{ duration: 0.6, ease: EASE }}>
       {/* the สนทนาม้าซิ่ง tile video behind the whole box */}
       <BgVideo className="-z-10" />
-      {/* left: RACE NOW, the race, the clock */}
+      {/* left: the race and the clock (the red dot is only before LIVE) */}
       <div className="flex min-w-0 flex-col px-9 pt-8 pb-7">
-        <span className="flex w-max items-center gap-3 bg-yellow px-4 py-1.5 text-[34px] leading-none font-extrabold tracking-[.08em] text-navy">
-          <span className={cx("size-4 rounded-full bg-[#E23B24]", status === "live" && "animate-pulse")} aria-hidden="true" />RACE NOW
-        </span>
-        <div className="mt-5 flex min-w-0 items-center">
+        <div className="flex min-w-0 items-center">
           <FitText className="text-[64px] leading-[1.05] font-bold uppercase"><span data-testid="race-now-name">{race.name}</span></FitText>
         </div>
         <div className="mt-2 flex items-center gap-3">
