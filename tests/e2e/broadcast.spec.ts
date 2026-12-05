@@ -23,6 +23,16 @@ test("first open seeds the sample and the overlay shows the Active race", async 
   await expect(overlay.locator("[data-layer][data-active] [data-testid=race-facts]")).toHaveText(/2026\.11\.29.*11R.*Tokyo.*2400/i);
 });
 
+test("an Open race shows a grey OP badge next to its class", async ({ context }) => {
+  const { dock, overlay } = await open(context);
+  await dock.getByRole("button", { name: "แก้ไข 11R Sample Cup" }).click();
+  await dock.locator("#f-grade").selectOption({ label: "Open (OP)" });
+  await dock.locator("#f-class").selectOption("2YO");
+  const grade = overlay.locator("[data-layer][data-active] [data-testid=grade]");
+  await expect(grade).toHaveText("OP");
+  await expect(grade).toHaveCSS("background-color", "rgb(142, 142, 142)");
+});
+
 test("setting home or another race Active switches the overlay with a transition", async ({ context }) => {
   const { dock, overlay } = await open(context);
   await dock.getByRole("button", { name: "ตั้งหน้าแรกเป็น Active" }).click();
@@ -577,7 +587,7 @@ test("horse tab: put a horse on screen, profile then past races newest first, cu
   await expect(scene.getByTestId("career-row")).toHaveCount(3);
   // a past race's grade is picked from a list, jump grades included
   await dock.getByTestId("career-list").getByRole("button").first().click();
-  await expect(dock.getByTestId("career-edit").getByLabel("เกรด").locator("option")).toHaveText(["–", "G1", "G2", "G3", "L", "JG-1", "JG-2", "JG-3"]);
+  await expect(dock.getByTestId("career-edit").getByLabel("เกรด").locator("option")).toHaveText(["–", "G1", "G2", "G3", "L", "OP", "JG-1", "JG-2", "JG-3"]);
   await dock.getByTestId("career-edit").getByLabel("เกรด").selectOption("JG-1");
   await dock.getByRole("button", { name: "หน้า 3" }).click();
   await expect(scene.getByTestId("career-grade").first()).toHaveText("JG-1");

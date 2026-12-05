@@ -14,7 +14,7 @@ import { SCHEMES, type Scheme } from "@otamasing/broadcast-shared/data";
 export { SCHEMES, type Scheme };
 export const TRANSITIONS = ["wipe", "slide", "fade", "none"] as const;
 export type Transition = (typeof TRANSITIONS)[number];
-export const GRADES = ["G1", "G2", "G3", "L"] as const;
+export const GRADES = ["G1", "G2", "G3", "L", "OP"] as const;
 export type Grade = (typeof GRADES)[number];
 /** Race class pills: label and colour (blue for age, pink for fillies/mares). */
 export const CLASSES = {
