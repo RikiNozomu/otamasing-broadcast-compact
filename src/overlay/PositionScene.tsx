@@ -19,7 +19,7 @@ const W = 1920 - 2 * SIDE - LEGEND_W - 24, H = 1080 - TOP - 24;
 /** Plot area inside the chart box: room for the y labels on the left and the distances below. */
 const PL = 96, PR = 40, PT = 70, PB = 64;
 // 2R + the 1 px rings fits in 0.1 s of the tallest scale (+3.0), so discs one gap apart never overlap
-const R = 7;
+const R = 9;
 /** Gaps past this many seconds go on a row under the scale with their value beside them (JRA style). */
 const MAX_GAP = 3;
 /** Height of that row, and the room a disc + its small "+3.8" takes in it. */
