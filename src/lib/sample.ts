@@ -14,7 +14,7 @@ export const sampleRunner = (i: number): Runner => ({
   horseCountry: HC[i] ?? "JP", jockeyCountry: JOCKEYS[i % 18][1], fav: FAVS[i] ?? null, scratched: false,
   age: AGE_SEX[i % AGE_SEX.length][0], sex: AGE_SEX[i % AGE_SEX.length][1],
   horseWeight: 440 + ((i * 37) % 90), horseWeightChange: ((i * 5) % 17) - 8, weight: 54 + ((i * 3) % 7) * 0.5,
-  finish: null, outcome: null, time: "", margin: "",
+  finish: null, outcome: null, time: "", margin: "", laps: [], topSpeed: null,
 });
 
 /** A made-up finish for the 11R sample: [number, time, margin]. */
@@ -24,9 +24,22 @@ const RESULT_11: [number, string, string][] = [
   [5, "2:25.9", "3"], [16, "2:25.9", "nk"], [8, "2:26.3", "2½"], [13, "2:26.5", "1"],
 ];
 
-const race = (r: Omit<Race, "style" | "highlight" | "runners" | "result" | "card" | "photos" | "drawPending"> & { n: number }): Race => {
+/** Official pace of the made-up 2400 m race, 12 sections (sums to 2:24.1, the winner's time). */
+const PACE_11 = [12.7, 11.1, 11.9, 12.1, 12.3, 12.4, 12.5, 12.2, 11.9, 11.5, 11.4, 12.1];
+const toSec = (t: string) => { const [m, s] = t.split(":"); return Number(m) * 60 + Number(s); };
+/** Made-up laps for a finisher: front runners (odd `i`) go faster early and tire, the rest come late; totals match `time`. */
+function sampleLaps(i: number, time: string): number[] {
+  const tilt = (i % 2 ? -1 : 1) * (0.15 + (i % 5) * 0.05);
+  const raw = PACE_11.map((x, s) => x + tilt * (s < 6 ? 1 : -1) + (((i * 7 + s * 3) % 5) - 2) * 0.05);
+  const k = toSec(time) / raw.reduce((a, b) => a + b, 0);
+  const laps = raw.map((x) => Math.round(x * k * 10) / 10);
+  laps[laps.length - 1] = Math.round((toSec(time) - laps.slice(0, -1).reduce((a, b) => a + b, 0)) * 10) / 10;
+  return laps;
+}
+
+const race = (r: Omit<Race, "style" | "highlight" | "runners" | "result" | "card" | "photos" | "drawPending" | "furlongs" | "lapHighlight"> & { n: number }): Race => {
   const { n, ...rest } = r;
-  return { ...rest, drawPending: false, highlight: null, style: newStyle(), result: newResult(), card: newCard(), photos: newPhotos(), runners: Array.from({ length: n }, (_, i) => sampleRunner(i)) };
+  return { ...rest, drawPending: false, furlongs: [], lapHighlight: [], highlight: null, style: newStyle(), result: newResult(), card: newCard(), photos: newPhotos(), runners: Array.from({ length: n }, (_, i) => sampleRunner(i)) };
 };
 
 export function sampleData(): AppData {
@@ -35,7 +48,8 @@ export function sampleData(): AppData {
   const r12 = race({ id: "sample-12", date: "2026-11-29", course: "Tokyo", round: "12R", postTime: "16:30", jpName: "", name: "Sample Juvenile", subtitle: "", grade: "G3", jump: false, class: "2YO", surface: "Turf", distanceM: 1600, weather: null, n: 12 });
   r11.runners[5].scratched = true;
   r11.highlight = 9;
-  RESULT_11.forEach(([no, time, margin], i) => Object.assign(r11.runners[no - 1], { finish: i + 1, time, margin }));
+  RESULT_11.forEach(([no, time, margin], i) => Object.assign(r11.runners[no - 1], { finish: i + 1, time, margin, laps: sampleLaps(i, time), topSpeed: [62 + ((i * 3) % 7) * 0.7, 64 - i * 0.3] }));
+  r11.furlongs = PACE_11;
   r11.runners[16].outcome = "dnf"; // horse 17 pulled up; horse 6 is scratched and shows as SCR
   r10.style.drawScheme = "us";
   r10.style.numberScheme = "us";

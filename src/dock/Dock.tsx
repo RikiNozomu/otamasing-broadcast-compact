@@ -11,6 +11,9 @@ import { HorsesTab } from "./HorsesTab";
 
 export type Toast = (msg: string, bad?: boolean) => void;
 
+/** What the Active tag adds after the race for each scene. */
+const VIEW_TH = { card: "", result: " ผล", laps: " แลป", position: " ตำแหน่ง", home: "", blank: "", horse: "" } as const;
+
 export function Dock() {
   const d = useData();
   const [tab, setTab] = useState<"races" | "edit" | "horses">("races");
@@ -28,7 +31,7 @@ export function Dock() {
   const a = parseActive(d.active);
   const race = d.races.find((r) => r.id === a.raceId);
   const horse = a.view === "horse" ? d.horses.find((h) => h.id === a.horseId) : undefined;
-  const activeLabel = a.view === "blank" ? "หน้าเปล่า" : horse ? horse.name : !race ? "หน้าแรก" : `${race.round || race.name}${a.view === "result" ? " ผล" : ""}`;
+  const activeLabel = a.view === "blank" ? "หน้าเปล่า" : horse ? horse.name : !race ? "หน้าแรก" : `${race.round || race.name}${VIEW_TH[a.view]}`;
   const tabs = [["races", "ภาพรวม"], ["edit", "การแข่งขัน"], ["horses", "ม้า"]] as const;
   return (
     <div className="grid min-h-screen grid-rows-[auto_auto_1fr] bg-panel">
