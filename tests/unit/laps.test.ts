@@ -45,3 +45,13 @@ describe("lap pages", () => {
     expect(parseActive("r1")).toEqual({ view: "card", raceId: "r1" });
   });
 });
+
+describe("typing laps in the dock", () => {
+  it("reads times split by spaces or commas; anything else is refused", async () => {
+    const { parseLaps } = await import("../../src/dock/LapsPanel");
+    expect(parseLaps("12.9 10.9, 12.4")).toEqual([12.9, 10.9, 12.4]);
+    expect(parseLaps("")).toEqual([]);
+    expect(parseLaps("12.9 abc")).toBeNull();
+    expect(parseLaps("0 12")).toBeNull();
+  });
+});
