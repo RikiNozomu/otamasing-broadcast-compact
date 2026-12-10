@@ -45,3 +45,28 @@ describe("lap pages", () => {
     expect(parseActive("r1")).toEqual({ view: "card", raceId: "r1" });
   });
 });
+
+describe("typing laps in the dock", () => {
+  it("reads times split by spaces or commas; anything else is refused", async () => {
+    const { parseLaps } = await import("../../src/dock/LapsPanel");
+    expect(parseLaps("12.9 10.9, 12.4")).toEqual([12.9, 10.9, 12.4]);
+    expect(parseLaps("")).toEqual([]);
+    expect(parseLaps("12.9 abc")).toBeNull();
+    expect(parseLaps("0 12")).toBeNull();
+  });
+});
+
+describe("the leader row", () => {
+  it("is one horse per section: the named one when the times tie, else the best finisher", async () => {
+    const { leaderIndexes } = await import("../../src/lib/laps");
+    const runners = [{ number: 4, finish: 3 }, { number: 10, finish: 5 }, { number: 11, finish: 1 }];
+    const g = [[0, 0], [0, 0.2], [0.3, 0]];
+    expect(leaderIndexes(runners, g, [10, null])).toEqual([1, 2]);
+    expect(leaderIndexes(runners, g)).toEqual([0, 2]);
+    // a name that is not 0.0 behind is ignored
+    expect(leaderIndexes(runners, g, [11])).toEqual([0, 2]);
+    const { parseLeaders } = await import("../../src/dock/LapsPanel");
+    expect(parseLeaders("10 4 - 0")).toEqual([10, 4, null, null]);
+    expect(parseLeaders("10 x")).toBeNull();
+  });
+});

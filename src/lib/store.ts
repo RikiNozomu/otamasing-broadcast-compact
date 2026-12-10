@@ -77,6 +77,7 @@ export function getData(): AppData {
     // saved before the lap pages
     r.furlongs ??= [];
     r.lapHighlight ??= [];
+    r.leaders ??= [];
     for (const h of r.runners) { h.finish ??= null; h.outcome ??= null; h.time ??= ""; h.margin ??= ""; h.laps ??= []; h.topSpeed ??= null; }
   }
   cache = data;

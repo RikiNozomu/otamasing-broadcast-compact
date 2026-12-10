@@ -158,6 +158,8 @@ export const RaceSchema = z
     highlight: z.number().int().nullable().default(null),
     /** Official furlong (section) times of the race, same sections as runners[].laps; shown under the lap table. */
     furlongs: z.array(z.number().positive().max(60)).default([]),
+    /** Position page: the horse in front at each section end (by number), when the gaps alone tie (from the tracking sheet). */
+    leaders: z.array(z.number().int().min(1).max(MAX_RUNNERS).nullable()).default([]),
     /** Horses (by number) lit up on the lap and position pages; the rest dim. Empty = no highlight. */
     lapHighlight: z.array(z.number().int().min(1).max(MAX_RUNNERS)).default([]),
     style: StyleSchema.default({}),
@@ -407,7 +409,7 @@ export function mergeRaceData(cur: AppData, file: z.output<typeof FileSchema>): 
     races[i] = {
       ...old,
       postTime: r.postTime, name: r.name, jpName: r.jpName, subtitle: r.subtitle, grade: r.grade, jump: r.jump, drawPending: r.drawPending,
-      class: r.class, surface: r.surface, distanceM: r.distanceM, runners: r.runners, furlongs: r.furlongs,
+      class: r.class, surface: r.surface, distanceM: r.distanceM, runners: r.runners, furlongs: r.furlongs, leaders: r.leaders,
       highlight: r.runners.some((x) => x.number === old.highlight && !x.scratched) ? old.highlight : null,
     };
     updated++;

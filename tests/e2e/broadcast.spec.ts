@@ -980,3 +980,25 @@ test("lap pages: horses are lit up one by one from the dock, the rest dim", asyn
   await dock.getByRole("button", { name: "ล้างไฮไลต์" }).click();
   await expect(overlay.locator("[data-layer][data-active] [data-testid=position-legend] [data-hl]")).toHaveCount(0);
 });
+
+test("race tab: แลป and ตำแหน่ง sub-tabs preview the pages, set them Active and take laps typed in", async ({ context }) => {
+  const { dock, overlay } = await open(context);
+  await dock.getByTestId("import-file").setInputFiles("docs/example-laps.json");
+  await dock.getByRole("button", { name: "แทนที่รายการแข่งทั้งหมด" }).click();
+  await dock.getByRole("button", { name: "แก้ไข 11R Champions Cup" }).click();
+  await dock.getByRole("tab", { name: "แลป" }).click();
+  await expect(dock.getByTestId("preview").getByTestId("laps")).toBeVisible();
+  // a wrong value is not saved; a full set is
+  const box = dock.getByLabel("แลปเบอร์ 15");
+  await box.fill("12.7 abc");
+  await box.blur();
+  await expect(box).toHaveValue("12.7 abc");
+  await box.fill("12.0 11.0 12.5 12.5 12.7 12.9 12.7 12.9 13.9");
+  await box.blur();
+  await dock.getByRole("button", { name: "ตั้งหน้าแลปเป็น Active" }).click();
+  await expect(overlay.locator("[data-layer][data-active] [data-testid=laps] [data-no='15'] [data-testid=lap]").first()).toHaveText("12.0");
+  await dock.getByRole("tab", { name: "ตำแหน่ง" }).click();
+  await expect(dock.getByTestId("preview").getByTestId("position")).toBeVisible();
+  await dock.getByRole("button", { name: "ตั้งหน้าตำแหน่งเป็น Active" }).click();
+  await expect(dock.getByTestId("active-tag")).toHaveText("Active: 11R ตำแหน่ง");
+});

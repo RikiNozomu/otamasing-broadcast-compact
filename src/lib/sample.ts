@@ -37,9 +37,9 @@ function sampleLaps(i: number, time: string): number[] {
   return laps;
 }
 
-const race = (r: Omit<Race, "style" | "highlight" | "runners" | "result" | "card" | "photos" | "drawPending" | "furlongs" | "lapHighlight"> & { n: number }): Race => {
+const race = (r: Omit<Race, "style" | "highlight" | "runners" | "result" | "card" | "photos" | "drawPending" | "furlongs" | "lapHighlight" | "leaders"> & { n: number }): Race => {
   const { n, ...rest } = r;
-  return { ...rest, drawPending: false, furlongs: [], lapHighlight: [], highlight: null, style: newStyle(), result: newResult(), card: newCard(), photos: newPhotos(), runners: Array.from({ length: n }, (_, i) => sampleRunner(i)) };
+  return { ...rest, drawPending: false, furlongs: [], lapHighlight: [], leaders: [], highlight: null, style: newStyle(), result: newResult(), card: newCard(), photos: newPhotos(), runners: Array.from({ length: n }, (_, i) => sampleRunner(i)) };
 };
 
 export function sampleData(): AppData {

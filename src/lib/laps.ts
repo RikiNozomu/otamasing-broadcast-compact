@@ -75,6 +75,19 @@ export function lapRunners(race: Pick<Race, "runners" | "distanceM" | "furlongs"
 /** A race has lap data to show. */
 export const hasLaps = (race: Pick<Race, "runners" | "distanceM" | "furlongs">) => lapRunners(race).length > 0;
 
+/**
+ * The runner (index) in front at each section end: one of those 0.0 behind, the one named in `leaders` if it is among them
+ * (the tracking sheet tells ties apart), else the best finisher of them.
+ */
+export function leaderIndexes(runners: Pick<Runner, "number" | "finish">[], g: number[][], leaders: (number | null)[] = []): number[] {
+  const n = g[0]?.length ?? 0;
+  return Array.from({ length: n }, (_, s) => {
+    const front = runners.map((_, i) => i).filter((i) => g[i][s] === 0);
+    const named = front.find((i) => runners[i].number === leaders[s]);
+    return named ?? front.sort((a, b) => (runners[a].finish ?? 99) - (runners[b].finish ?? 99) || runners[a].number - runners[b].number)[0];
+  });
+}
+
 /** Time behind the leader at each section end, per runner (seconds, 0 = leading). */
 export function gaps(runners: Pick<Runner, "laps">[]): number[][] {
   const cum = runners.map((r) => { let s = 0; return r.laps.map((x) => (s += x)); });

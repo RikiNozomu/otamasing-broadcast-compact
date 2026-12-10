@@ -1,8 +1,8 @@
-/** Tab "การแข่งขัน": pick any race, edit its data (ข้อมูล), its result (ผล) or its own style (สไตล์). A scene that is not on screen shows a preview. */
+/** Tab "การแข่งขัน": pick any race, edit its data (ข้อมูล), its result (ผล), its lap times (แลป / ตำแหน่ง) or its own style (สไตล์). A scene that is not on screen shows a preview. */
 import { WEATHERS, type Weather } from "@otamasing/broadcast-shared/lib/weather";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { CLASSES, exportFile, parseActive, resultOf, GRADES, MAX_RUNNERS, MIN_RUNNERS, SEXES, SEX_TH, SURFACES, type Grade, type Race, type RaceClass, type Runner, type Scheme, type Style } from "../lib/model";
+import { CLASSES, exportFile, parseActive, resultOf, lapsOf, positionOf, GRADES, MAX_RUNNERS, MIN_RUNNERS, SEXES, SEX_TH, SURFACES, type Grade, type Race, type RaceClass, type Runner, type Scheme, type Style } from "../lib/model";
 import { customPair, US } from "@otamasing/broadcast-shared/lib/colors";
 import { ExportPanel } from "./ExportPanel";
 import { cx } from "@otamasing/broadcast-shared/lib/cx";
@@ -10,6 +10,9 @@ import { update, updateRace, useData } from "../lib/store";
 import { RacecardScene } from "../overlay/RacecardScene";
 import { ResultScene } from "../overlay/ResultScene";
 import { ResultPanel } from "./ResultPanel";
+import { LapsPanel } from "./LapsPanel";
+import { LapsScene } from "../overlay/LapsScene";
+import { PositionScene } from "../overlay/PositionScene";
 import { Stage } from "../overlay/Stage";
 import { Button } from "@otamasing/broadcast-shared/components/Button";
 import { Field, inputClass } from "../components/Field";
@@ -25,14 +28,16 @@ const CLASS_LABEL: Record<RaceClass, string> = { "2YO": "2YO", "2YO_F": "2YO (�
 
 export function EditTab({ editing, setEditing }: { editing: string | null; setEditing: (id: string) => void }) {
   const d = useData();
-  const [sub, setSub] = useState<"data" | "result" | "style">("data");
+  const [sub, setSub] = useState<"data" | "result" | "laps" | "position" | "style">("data");
   /** The race whose export panel is open. */
   const [exporting, setExporting] = useState<string | null>(null);
   const race = d.races.find((r) => r.id === editing) ?? d.races[0];
   if (!race) return <div className="grid content-start gap-3 p-3" role="tabpanel" id="p-edit"><p className={hintClass}>ยังไม่มีรายการแข่งขัน เพิ่มหรือนำเข้าได้ที่แท็บภาพรวม</p></div>;
   const a = parseActive(d.active);
   // which scene of this race the open sub-tab is about, and whether that scene is on screen
-  const view = sub === "result" ? "result" : "card";
+  const view = sub === "result" || sub === "laps" || sub === "position" ? sub : "card";
+  const activeOf = { card: race.id, result: resultOf(race.id), laps: lapsOf(race.id), position: positionOf(race.id) }[view];
+  const what = { card: "การ์ด", result: "หน้าผล", laps: "หน้าแลป", position: "หน้าตำแหน่ง" }[view];
   const isAct = a.raceId === race.id && a.view === view;
   const set = (patch: Partial<Race>) => updateRace(race.id, (r) => ({ ...r, ...patch }));
   const setStyle = (fn: (s: Style) => Style) => updateRace(race.id, (r) => ({ ...r, style: fn(r.style) }));
@@ -57,7 +62,7 @@ export function EditTab({ editing, setEditing }: { editing: string | null; setEd
       </select>
     </Field>
   );
-  const subtabs = [["data", "ข้อมูล"], ["result", "ผล"], ["style", "สไตล์"]] as const;
+  const subtabs = [["data", "ข้อมูล"], ["result", "ผล"], ["laps", "แลป"], ["position", "ตำแหน่ง"], ["style", "สไตล์"]] as const;
 
   return (
     <div className="grid content-start gap-3 p-3" role="tabpanel" id="p-edit" aria-labelledby="tab-edit">
@@ -73,9 +78,9 @@ export function EditTab({ editing, setEditing }: { editing: string | null; setEd
         })}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-        <span>{isAct ? `${view === "result" ? "หน้าผล" : "การ์ด"}ของรายการนี้ Active อยู่ แก้แล้วขึ้นจอทันที` : `${view === "result" ? "หน้าผล" : "การ์ด"}นี้ไม่ได้ Active แก้ได้ แต่ยังไม่ขึ้นจอ (ดูพรีวิวด้านล่าง)`}</span>
+        <span>{isAct ? `${what}ของรายการนี้ Active อยู่ แก้แล้วขึ้นจอทันที` : `${what}นี้ไม่ได้ Active แก้ได้ แต่ยังไม่ขึ้นจอ (ดูพรีวิวด้านล่าง)`}</span>
         <span className="flex flex-wrap gap-1.5">
-          {!isAct && <Button variant="primary" onClick={() => update((x) => ({ ...x, active: view === "result" ? resultOf(race.id) : race.id }))}>{view === "result" ? "ตั้งหน้าผลเป็น Active" : "ตั้งเป็น Active"}</Button>}
+          {!isAct && <Button variant="primary" onClick={() => update((x) => ({ ...x, active: activeOf }))}>{view === "card" ? "ตั้งเป็น Active" : `ตั้ง${what}เป็น Active`}</Button>}
           <Button aria-expanded={exporting === race.id} onClick={() => setExporting((x) => (x === race.id ? null : race.id))}>ส่งออกรายการนี้</Button>
         </span>
       </div>
@@ -85,9 +90,9 @@ export function EditTab({ editing, setEditing }: { editing: string | null; setEd
             job={{ name: `${race.date.replaceAll("-", "")}-${(race.round || race.name).replace(/\W+/g, "")}.json`, text: JSON.stringify(exportFile(d, race.id), null, 2), count: 1 }} />
         )}
       </AnimatePresence>
-      {!isAct && <div className="relative aspect-video overflow-hidden border border-line" data-testid="preview"><Stage className="pointer-events-none">{view === "result" ? <ResultScene race={race} /> : <RacecardScene race={race} />}</Stage></div>}
+      {!isAct && <div className="relative aspect-video overflow-hidden border border-line" data-testid="preview"><Stage className="pointer-events-none">{view === "result" ? <ResultScene race={race} /> : view === "laps" ? <LapsScene race={race} /> : view === "position" ? <PositionScene race={race} /> : <RacecardScene race={race} />}</Stage></div>}
 
-      <div className="grid grid-cols-3 border border-line" role="tablist" aria-label="ส่วนที่แก้ไข">
+      <div className="grid grid-cols-5 border border-line" role="tablist" aria-label="ส่วนที่แก้ไข">
         {subtabs.map(([k, label]) => (
           <button key={k} type="button" role="tab" id={`sub-${k}`} aria-selected={sub === k} onClick={() => setSub(k)}
             className={cx("relative p-[7px] text-[13px]", sub === k ? "bg-raised text-ink" : "bg-studio text-ink-muted")}>
@@ -181,6 +186,8 @@ export function EditTab({ editing, setEditing }: { editing: string | null; setEd
         <div className="grid gap-3">
           <ResultPanel race={race} />
         </div>
+      ) : sub === "laps" || sub === "position" ? (
+        <LapsPanel race={race} view={sub} />
       ) : (
         <div className="grid gap-3" role="tabpanel" aria-labelledby="sub-style">
           <Section title="สีช่อง DRAW (ซอง)">
