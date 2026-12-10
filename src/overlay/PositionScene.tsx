@@ -16,7 +16,7 @@ const LEGEND_W = 330;
 const W = 1920 - 2 * SIDE - LEGEND_W - 24, H = 1080 - TABLE_TOP - 34;
 /** Plot area inside the chart box: room for the y labels on the left and the distances below. */
 const PL = 96, PR = 40, PT = 70, PB = 64;
-const R = 18;
+const R = 14;
 /** Gaps past this many seconds are drawn at the bottom edge with their value beside them. */
 const MAX_GAP = 4;
 const LINES = [
