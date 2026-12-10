@@ -10,13 +10,15 @@ import { FitText } from "@otamasing/broadcast-shared/components/FitText";
 import { gaps, lapRunners, leaderIndexes, sectionCount, sectionEnds } from "../lib/laps";
 import { ordinal } from "../lib/labels";
 import { DIM_HL, horseColors, LapTag, NumberDisc, useLapHighlight } from "./LapsScene";
-import { RaceBackground, RaceTitle, SIDE, TABLE_TOP } from "./RaceBackdrop";
+import { RaceBackground, RaceTitle, SIDE } from "./RaceBackdrop";
 
 const LEGEND_W = 330;
-const W = 1920 - 2 * SIDE - LEGEND_W - 24, H = 1080 - TABLE_TOP - 34;
+/** The chart and the finishing order start just under the title and run to near the bottom edge. */
+const TOP = 222;
+const W = 1920 - 2 * SIDE - LEGEND_W - 24, H = 1080 - TOP - 24;
 /** Plot area inside the chart box: room for the y labels on the left and the distances below. */
 const PL = 96, PR = 40, PT = 70, PB = 64;
-const R = 14;
+const R = 11;
 /** Gaps past this many seconds are drawn at the bottom edge with their value beside them. */
 const MAX_GAP = 4;
 const LINES = [
@@ -58,13 +60,14 @@ export function PositionScene({ race }: { race: Race }) {
   const at = new Map(discs.map((d) => [`${d.i}-${d.s}`, d]));
   const path = (i: number) => g[i].map((_, s) => { const d = at.get(`${i}-${s}`)!; return `${s ? "L" : "M"}${d.cx.toFixed(1)},${d.cy.toFixed(1)}`; }).join(" ");
   const finished = [...runners].sort((a, b) => (a.finish ?? 99) - (b.finish ?? 99) || a.number - b.number);
-  const legendRow = Math.min(46, Math.floor((H - 16) / Math.max(finished.length, 1)));
+  // the finishing order fills the chart height (row height includes the 4 px gap)
+  const legendRow = Math.min(64, Math.floor((H + 4) / Math.max(finished.length, 1)));
 
   return (
     <div className="absolute inset-0 bg-scene" data-testid="position" data-race={race.id}>
       <RaceBackground />
       <RaceTitle race={race} tag={<LapTag>POSITION</LapTag>} />
-      <div className="absolute bg-[rgb(10_5_107/.72)] shadow-[0_8px_30px_rgb(0_0_0/.35)]" style={{ left: SIDE, top: TABLE_TOP, width: W, height: H }}>
+      <div className="absolute bg-[rgb(10_5_107/.72)] shadow-[0_8px_30px_rgb(0_0_0/.35)]" style={{ left: SIDE, top: TOP, width: W, height: H }}>
         <svg width={W} height={H} className="absolute inset-0 overflow-visible font-display">
           {/* leader band */}
           <rect x={PL - 20} y={PT - R - 6} width={W - PL - PR + 40} height={2 * R + 12} fill="rgb(255 237 13 / .14)" />
@@ -114,7 +117,7 @@ export function PositionScene({ race }: { race: Race }) {
           ))}
         </div>
       </div>
-      <div data-testid="position-legend" className="absolute grid content-start gap-y-[4px]" style={{ left: 1920 - SIDE - LEGEND_W, top: TABLE_TOP, width: LEGEND_W }}>
+      <div data-testid="position-legend" className="absolute grid content-start gap-y-[4px]" style={{ left: 1920 - SIDE - LEGEND_W, top: TOP, width: LEGEND_W }}>
         {finished.map((r, i) => (
           <motion.div key={r.number} data-hl={hl.has(r.number) ? "" : undefined} className={cx("flex items-center gap-2.5 px-3 font-display font-bold transition-colors duration-300", hl.has(r.number) ? "bg-yellow text-navy" : "bg-band text-white")} style={{ height: legendRow - 4, fontSize: legendRow * 0.52 }}
             initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: 0.2 + i * 0.03 }}>
