@@ -1,7 +1,7 @@
 /** Tab "ภาพรวม": pick Active (home or a race), import/export, order, delete, home page settings, URL. */
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState, type ReactNode } from "react";
-import { BLANK, exportFile, HOME, mergeImport, mergeRaceData, newPhotos, newCard, newResult, parseActive, resultOf, newId, newStyle, parseFile, TRANSITIONS, type AppData, type ParseResult, type Race, type Transition } from "../lib/model";
+import { BLANK, exportFile, HOME, mergeImport, mergeRaceData, newPhotos, newCard, newResult, parseActive, resultOf, lapsOf, positionOf, newId, newStyle, parseFile, TRANSITIONS, type AppData, type ParseResult, type Race, type Transition } from "../lib/model";
 import { getData, setData, update, updateRace, useData } from "../lib/store";
 import { checkImportImages, clearAllImages, dropUnused } from "../lib/imageStore";
 import { isZip, readBundle } from "../lib/bundle";
@@ -15,6 +15,7 @@ import { ExportPanel } from "./ExportPanel";
 import { LowerThirdSection } from "./LowerThirdSection";
 import { RaceNowSection } from "./RaceNowSection";
 import { CardPageButtons } from "./CardPagesSection";
+import { hasLaps } from "../lib/laps";
 import { cx } from "@otamasing/broadcast-shared/lib/cx";
 import { Button } from "@otamasing/broadcast-shared/components/Button";
 import { Field, inputClass } from "../components/Field";
@@ -129,7 +130,7 @@ export function RacesTab({ onEdit, toast }: { onEdit: (id: string) => void; toas
     const id = newId();
     update((x) => ({
       ...x,
-      races: [...x.races, { id, date: new Date().toISOString().slice(0, 10), course: "", round: "", postTime: "", name: "New Race", jpName: "", subtitle: "", grade: null, jump: false, drawPending: false, class: null, surface: "Turf", distanceM: null, weather: null, highlight: null, style: newStyle(), result: newResult(), card: newCard(), photos: newPhotos(), runners: Array.from({ length: 8 }, (_, i) => ({ ...sampleRunner(i), name: `Horse ${i + 1}`, jockey: "", fav: null, age: null, sex: null, horseWeight: null, horseWeightChange: null, weight: null })) }],
+      races: [...x.races, { id, date: new Date().toISOString().slice(0, 10), course: "", round: "", postTime: "", name: "New Race", jpName: "", subtitle: "", grade: null, jump: false, drawPending: false, class: null, surface: "Turf", distanceM: null, weather: null, highlight: null, furlongs: [], style: newStyle(), result: newResult(), card: newCard(), photos: newPhotos(), runners: Array.from({ length: 8 }, (_, i) => ({ ...sampleRunner(i), name: `Horse ${i + 1}`, jockey: "", fav: null, age: null, sex: null, horseWeight: null, horseWeightChange: null, weight: null })) }],
     }));
     onEdit(id);
   };
@@ -221,7 +222,8 @@ export function RacesTab({ onEdit, toast }: { onEdit: (id: string) => void; toas
         {d.races.map((x, i) => {
           const name = `${x.round} ${x.name}`.trim();
           const a = parseActive(d.active);
-          const on = a.raceId === x.id, resultOn = on && a.view === "result";
+          const on = a.raceId === x.id, resultOn = on && a.view === "result", lapsOn = on && a.view === "laps", posOn = on && a.view === "position";
+          const laps = hasLaps(x);
           return confirmDel === x.id ? (
             <motion.div layout key={x.id} className="flex items-center justify-between gap-1.5 border border-danger-ink px-2.5 py-2 text-[13px]">
               <span>ลบ {name}? ลบแล้วกู้คืนไม่ได้</span>
@@ -241,12 +243,14 @@ export function RacesTab({ onEdit, toast }: { onEdit: (id: string) => void; toas
               onDrop={(e) => { e.preventDefault(); if (dragFrom !== null) move(dragFrom, i); setDragFrom(null); setOver(null); }}
               onDragEnd={() => { setDragFrom(null); setOver(null); }}>
               <span className="grid cursor-grab place-items-center text-base text-ink-muted select-none" aria-hidden="true">⠿</span>
-              <ActiveRow id={x.id} on={on} badge={resultOn ? "ACTIVE · ผล" : "ACTIVE"} round={x.round || "–"} title={x.name} label={`ตั้ง ${name} เป็น Active`} onPick={() => setActive(x.id)}
+              <ActiveRow id={x.id} on={on} badge={resultOn ? "ACTIVE · ผล" : lapsOn ? "ACTIVE · แลป" : posOn ? "ACTIVE · ตำแหน่ง" : "ACTIVE"} round={x.round || "–"} title={x.name} label={`ตั้ง ${name} เป็น Active`} onPick={() => setActive(x.id)}
                 facts={[x.date.replaceAll("-", "."), x.course, `${x.surface}${x.distanceM ? ` ${x.distanceM}m` : ""}`, `${x.runners.length} ตัว`].filter(Boolean).join(" · ")}
                 side={
-                  <span className="flex gap-1">
+                  <span className={cx("gap-1", laps ? "grid grid-cols-2" : "flex")}>
                     <Button variant={resultOn ? "primary" : "default"} className="px-2.5 py-[3px] text-xs" aria-pressed={resultOn} aria-label={`ตั้งผล ${name} เป็น Active`} onClick={() => setActive(resultOf(x.id))}>ผล</Button>
                     <Button className="px-3 py-[3px] text-xs" aria-label={`แก้ไข ${name}`} onClick={() => onEdit(x.id)}>แก้ไข</Button>
+                    {laps && <Button variant={lapsOn ? "primary" : "default"} className="px-2.5 py-[3px] text-xs" aria-pressed={lapsOn} aria-label={`ตั้งแลปไทม์ ${name} เป็น Active`} title="ตารางเวลาแต่ละช่วง 200 ม. ของม้าทุกตัว" onClick={() => setActive(lapsOf(x.id))}>แลป</Button>}
+                    {laps && <Button variant={posOn ? "primary" : "default"} className="px-2.5 py-[3px] text-xs" aria-pressed={posOn} aria-label={`ตั้งแผนที่ตำแหน่ง ${name} เป็น Active`} title="กราฟระยะห่างจากม้าตัวนำทุกช่วง 200 ม." onClick={() => setActive(positionOf(x.id))}>ตำแหน่ง</Button>}
                   </span>
                 } />
               <span className="grid grid-rows-[auto_1fr] gap-1">
@@ -255,12 +259,12 @@ export function RacesTab({ onEdit, toast }: { onEdit: (id: string) => void; toas
               </span>
             </div>
             {resultOn && <QuickResultPages race={x} />}
-            {on && !resultOn && <CardPageButtons race={x} className="mt-1 ml-[26px]" testId="quick-card-pages" />}
+            {on && a.view === "card" && <CardPageButtons race={x} className="mt-1 ml-[26px]" testId="quick-card-pages" />}
             </motion.div>
           );
         })}
       </div>
-      <p className={hintClass}>กดแถวไหนก็ได้เพื่อตั้งเป็น Active จอจะเปลี่ยนพร้อมทรานซิชัน · กดแถวรายการ = การ์ดรายชื่อม้า, ปุ่ม "ผล" = หน้าผลการแข่งขัน, "หน้าเปล่า" = เอากราฟิกออกจากจอ · ลาก ⠿ (หรือกด ▲) เพื่อเรียงลำดับ หน้าแรกเรียงตามนี้ · ข้อมูลเก็บในเครื่องนี้ ย้ายเครื่องใช้ส่งออก/นำเข้า JSON</p>
+      <p className={hintClass}>กดแถวไหนก็ได้เพื่อตั้งเป็น Active จอจะเปลี่ยนพร้อมทรานซิชัน · กดแถวรายการ = การ์ดรายชื่อม้า, ปุ่ม "ผล" = หน้าผลการแข่งขัน, "แลป" / "ตำแหน่ง" = หน้าแลปไทม์ / กราฟตำแหน่ง (ขึ้นเมื่อในไฟล์มี laps), "หน้าเปล่า" = เอากราฟิกออกจากจอ · ลาก ⠿ (หรือกด ▲) เพื่อเรียงลำดับ หน้าแรกเรียงตามนี้ · ข้อมูลเก็บในเครื่องนี้ ย้ายเครื่องใช้ส่งออก/นำเข้า JSON</p>
 
       <RaceNowSection />
 

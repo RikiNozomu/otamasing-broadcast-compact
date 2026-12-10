@@ -941,3 +941,22 @@ test("racecard: age + sex column between the horse and its body weight, coloured
   await dock.getByTestId("show-ageSex").click();
   await expect(row(1).getByTestId("age-sex")).toHaveCount(0);
 });
+
+test("lap time and position pages come from the runners' laps", async ({ context }) => {
+  const { dock, overlay } = await open(context);
+  await dock.getByTestId("import-file").setInputFiles("docs/example-laps.json");
+  await dock.getByRole("button", { name: "แทนที่รายการแข่งทั้งหมด" }).click();
+  await dock.getByRole("button", { name: "ตั้งแลปไทม์ 11R Champions Cup เป็น Active" }).click();
+  await expect(dock.getByTestId("active-tag")).toHaveText("Active: 11R แลป");
+  const laps = overlay.locator("[data-layer][data-active] [data-testid=laps]");
+  await expect(laps.locator("[data-no]")).toHaveCount(16);
+  // winner first; its total and last 3F are worked out from the laps
+  await expect(laps.locator("[data-no]").first()).toHaveAttribute("data-no", "11");
+  await expect(laps.locator("[data-no='11'] [data-testid=sum-time]")).toHaveText("1:50.0");
+  await expect(laps.locator("[data-no='11'] [data-testid=sum-l3f]")).toHaveText("35.8");
+  await expect(laps.getByTestId("furlong")).toHaveCount(9);
+  await dock.getByRole("button", { name: "ตั้งแผนที่ตำแหน่ง 11R Champions Cup เป็น Active" }).click();
+  const pos = overlay.locator("[data-layer][data-active] [data-testid=position]");
+  await expect(pos.getByTestId("disc")).toHaveCount(16 * 9);
+  await expect(pos.getByTestId("position-legend")).toContainText("MIKKI FIGHT");
+});

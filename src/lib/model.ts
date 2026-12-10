@@ -60,6 +60,10 @@ export const RunnerSchema = z.object({
   outcome: z.enum(OUTCOMES).nullable().default(null),
   time: z.string().default(""),
   margin: z.string().default(""),
+  /** Lap page: seconds for each section of the race (200 m each, the first shorter when the distance is not a multiple of 200), from the tracking sheet. */
+  laps: z.array(z.number().positive().max(60)).default([]),
+  /** Lap page: top speed in km/h in the first and the second half, or null. */
+  topSpeed: z.tuple([z.number().positive().max(100).nullable(), z.number().positive().max(100).nullable()]).nullable().default(null),
 });
 export type Runner = z.infer<typeof RunnerSchema>;
 
@@ -152,6 +156,8 @@ export const RaceSchema = z
     /** Weather of the race (shared by compact and intro), shown as the weather logo; null = none. */
     weather: z.enum(WEATHER_KEYS).nullable().default(null),
     highlight: z.number().int().nullable().default(null),
+    /** Official furlong (section) times of the race, same sections as runners[].laps; shown under the lap table. */
+    furlongs: z.array(z.number().positive().max(60)).default([]),
     style: StyleSchema.default({}),
     result: ResultViewSchema.default({}),
     /** Racecard paging (10 horses a page). */
@@ -282,19 +288,26 @@ export const HOME = "home";
 /** Active value for an empty (transparent) screen. */
 export const BLANK = "blank";
 const RESULT = ":result";
+const LAPS = ":laps";
+const POSITION = ":position";
 const HORSE = "horse:";
 /** The Active value that shows a horse's profile. */
 export const horseOf = (horseId: string) => HORSE + horseId;
 /** The Active value that shows a race's result page. */
 export const resultOf = (raceId: string) => raceId + RESULT;
+/** The Active value that shows a race's lap time table / position map. */
+export const lapsOf = (raceId: string) => raceId + LAPS;
+export const positionOf = (raceId: string) => raceId + POSITION;
 /** What an Active value points at. */
 export function parseActive(active: string):
   | { view: "home" | "blank"; raceId?: undefined; horseId?: undefined }
-  | { view: "card" | "result"; raceId: string; horseId?: undefined }
+  | { view: "card" | "result" | "laps" | "position"; raceId: string; horseId?: undefined }
   | { view: "horse"; raceId?: undefined; horseId: string } {
   if (active === HOME || active === BLANK) return { view: active };
   if (active.startsWith(HORSE)) return { view: "horse", horseId: active.slice(HORSE.length) };
-  return active.endsWith(RESULT) ? { view: "result", raceId: active.slice(0, -RESULT.length) } : { view: "card", raceId: active };
+  for (const [end, view] of [[RESULT, "result"], [LAPS, "laps"], [POSITION, "position"]] as const)
+    if (active.endsWith(end)) return { view, raceId: active.slice(0, -end.length) };
+  return { view: "card", raceId: active };
 }
 /** An Active value is valid when it is home or blank, or points at a race or a horse in the lists. */
 export function activeExists(active: string, races: Pick<Race, "id">[], horses: Pick<Horse, "id">[] = []): boolean {
@@ -392,7 +405,7 @@ export function mergeRaceData(cur: AppData, file: z.output<typeof FileSchema>): 
     races[i] = {
       ...old,
       postTime: r.postTime, name: r.name, jpName: r.jpName, subtitle: r.subtitle, grade: r.grade, jump: r.jump, drawPending: r.drawPending,
-      class: r.class, surface: r.surface, distanceM: r.distanceM, runners: r.runners,
+      class: r.class, surface: r.surface, distanceM: r.distanceM, runners: r.runners, furlongs: r.furlongs,
       highlight: r.runners.some((x) => x.number === old.highlight && !x.scratched) ? old.highlight : null,
     };
     updated++;

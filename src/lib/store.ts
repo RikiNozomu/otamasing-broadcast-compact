@@ -74,7 +74,9 @@ export function getData(): AppData {
     r.card = { ...newCard(), ...r.card };
     // one picture per race before: it becomes the racecard's first picture
     r.photos ??= { ...newPhotos(), card: { ...newPhotos().card, keys: data.images[raceImageKey(r.id)] ? [raceImageKey(r.id)] : [] } };
-    for (const h of r.runners) { h.finish ??= null; h.outcome ??= null; h.time ??= ""; h.margin ??= ""; }
+    // saved before the lap pages
+    r.furlongs ??= [];
+    for (const h of r.runners) { h.finish ??= null; h.outcome ??= null; h.time ??= ""; h.margin ??= ""; h.laps ??= []; h.topSpeed ??= null; }
   }
   cache = data;
   return cache;

@@ -1,0 +1,116 @@
+/**
+ * The position map (1920x1080): how far each horse was behind the leader (seconds) at every section end,
+ * worked out from the lap times. Numbered discs per horse; the first three home have their own lines
+ * (yellow solid, white dashed, white dotted), the rest a faint line. Finishing order on the right.
+ */
+import { motion } from "motion/react";
+import type { Race } from "../lib/model";
+import { FitText } from "@otamasing/broadcast-shared/components/FitText";
+import { gaps, lapRunners, sectionCount, sectionEnds } from "../lib/laps";
+import { ordinal } from "../lib/labels";
+import { horseColors, LapTag, NumberDisc } from "./LapsScene";
+import { RaceBackground, RaceTitle, SIDE, TABLE_TOP } from "./RaceBackdrop";
+
+const LEGEND_W = 330;
+const W = 1920 - 2 * SIDE - LEGEND_W - 24, H = 1080 - TABLE_TOP - 34;
+/** Plot area inside the chart box: room for the y labels on the left and the distances below. */
+const PL = 96, PR = 40, PT = 70, PB = 64;
+const R = 18;
+/** Gaps past this many seconds are drawn at the bottom edge with their value beside them. */
+const MAX_GAP = 4;
+const LINES = [
+  { stroke: "var(--color-yellow)", dash: undefined, label: "1ST" },
+  { stroke: "#FFFFFF", dash: "14 9", label: "2ND" },
+  { stroke: "#FFFFFF", dash: "3 7", label: "3RD" },
+];
+
+export function PositionScene({ race }: { race: Race }) {
+  const runners = lapRunners(race);
+  const count = sectionCount(race);
+  const ends = sectionEnds(race.distanceM ?? count * 200, count);
+  const g = gaps(runners);
+  const worst = Math.max(0.5, ...g.flat());
+  const yMax = Math.min(MAX_GAP, Math.ceil(worst * 2) / 2);
+  const x = (s: number) => PL + ((s + 0.5) / count) * (W - PL - PR);
+  const y = (v: number) => PT + (Math.min(v, yMax) / yMax) * (H - PT - PB);
+  const ticks = Array.from({ length: Math.round(yMax / 0.5) + 1 }, (_, i) => i * 0.5);
+  const top3 = [1, 2, 3].map((p) => runners.findIndex((r) => r.finish === p));
+
+  // each disc keeps its height; one that would cover a disc already placed in the column moves sideways
+  // to the nearest free slot (0, +1, -1, +2, -2 ...), so horses close together sit side by side
+  const discs = ends.flatMap((_, s) => {
+    const order = runners.map((_, i) => i).sort((a, b) => g[a][s] - g[b][s] || runners[a].number - runners[b].number);
+    const out: { i: number; s: number; cx: number; cy: number; over: number | null }[] = [];
+    for (const i of order) {
+      const cy = y(g[i][s]);
+      const slot = [0, 1, -1, 2, -2, 3, -3, 4].find((k) => !out.some((o) => Math.hypot(o.cx - (x(s) + k * (2 * R + 2)), o.cy - cy) < 2 * R)) ?? 4;
+      out.push({ i, s, cx: x(s) + slot * (2 * R + 2), cy, over: g[i][s] > yMax ? g[i][s] : null });
+    }
+    return out;
+  });
+  const at = new Map(discs.map((d) => [`${d.i}-${d.s}`, d]));
+  const path = (i: number) => g[i].map((_, s) => { const d = at.get(`${i}-${s}`)!; return `${s ? "L" : "M"}${d.cx.toFixed(1)},${d.cy.toFixed(1)}`; }).join(" ");
+  const finished = [...runners].sort((a, b) => (a.finish ?? 99) - (b.finish ?? 99) || a.number - b.number);
+  const legendRow = Math.min(46, Math.floor((H - 16) / Math.max(finished.length, 1)));
+
+  return (
+    <div className="absolute inset-0 bg-scene" data-testid="position" data-race={race.id}>
+      <RaceBackground />
+      <RaceTitle race={race} tag={<LapTag>POSITION</LapTag>} />
+      <div className="absolute bg-[rgb(10_5_107/.72)] shadow-[0_8px_30px_rgb(0_0_0/.35)]" style={{ left: SIDE, top: TABLE_TOP, width: W, height: H }}>
+        <svg width={W} height={H} className="absolute inset-0 overflow-visible font-display">
+          {/* leader band */}
+          <rect x={PL - 20} y={PT - R - 6} width={W - PL - PR + 40} height={2 * R + 12} fill="rgb(255 237 13 / .14)" />
+          <text x={16} y={PT - 34} fill="var(--color-yellow)" fontSize={22} fontWeight={700} letterSpacing=".06em">LEADER</text>
+          {ticks.map((t) => (
+            <g key={t}>
+              <line x1={PL - 20} x2={W - PR + 20} y1={y(t)} y2={y(t)} stroke="rgb(255 255 255 / .14)" strokeWidth={t === 0 ? 0 : 1.5} />
+              <text x={PL - 30} y={y(t) + 8} textAnchor="end" fill="#FFFFFF" fontSize={24} fontWeight={600}>{t === 0 ? "0.0" : `+${t.toFixed(1)}`}</text>
+            </g>
+          ))}
+          {ends.map((m, s) => (
+            <g key={m}>
+              <line x1={x(s)} x2={x(s)} y1={PT - R} y2={H - PB + 10} stroke="rgb(255 255 255 / .1)" strokeWidth={1.5} />
+              <text x={x(s)} y={H - 22} textAnchor="middle" fill="#FFFFFF" fontSize={26} fontWeight={700}>{m}M</text>
+            </g>
+          ))}
+          <text x={22} y={(PT + H - PB) / 2} fill="rgb(255 255 255 / .7)" fontSize={20} fontWeight={600} letterSpacing=".06em" textAnchor="middle" transform={`rotate(-90 22 ${(PT + H - PB) / 2})`}>SECONDS BEHIND LEADER</text>
+          {/* faint lines of every horse, then the first three on top */}
+          {runners.map((r, i) => !top3.includes(i) && (
+            <motion.path key={r.number} d={path(i)} fill="none" stroke="rgb(255 255 255 / .28)" strokeWidth={2}
+              initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.6, ease: "easeInOut", delay: 0.3 }} />
+          ))}
+          {top3.map((i, p) => i >= 0 && (
+            <motion.path key={`top${p}`} data-testid={`line-${p + 1}`} d={path(i)} fill="none" stroke={LINES[p].stroke} strokeWidth={p ? 4 : 6} strokeDasharray={LINES[p].dash} strokeLinecap="round"
+              initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 1.6, ease: "easeInOut", delay: 0.3 }} />
+          ))}
+        </svg>
+        {discs.map((d) => (
+          <motion.div key={`${d.i}-${d.s}`} data-testid="disc" data-no={runners[d.i].number} data-section={d.s} className="absolute flex items-center"
+            style={{ left: d.cx - R, top: d.cy - R }}
+            initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25, delay: 0.3 + (d.s / count) * 1.6 }}>
+            <NumberDisc colors={horseColors(race, runners[d.i])} value={runners[d.i].number} size={2 * R} className="rounded-full shadow-[0_2px_6px_rgb(0_0_0/.45)]" />
+            {d.over != null && <span className="ml-1.5 font-display text-[22px] font-bold text-white">+{d.over.toFixed(1)}</span>}
+          </motion.div>
+        ))}
+        <div className="absolute top-[18px] right-[40px] flex gap-6 font-display text-[22px] font-bold text-white">
+          {LINES.map((l, p) => top3[p] >= 0 && (
+            <span key={p} className="flex items-center gap-2">
+              <svg width="54" height="8"><line x1="2" x2="52" y1="4" y2="4" stroke={l.stroke} strokeWidth={p ? 4 : 6} strokeDasharray={l.dash} strokeLinecap="round" /></svg>{l.label}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div data-testid="position-legend" className="absolute grid content-start gap-y-[4px]" style={{ left: 1920 - SIDE - LEGEND_W, top: TABLE_TOP, width: LEGEND_W }}>
+        {finished.map((r, i) => (
+          <motion.div key={r.number} className="flex items-center gap-2.5 bg-band px-3 font-display font-bold text-white" style={{ height: legendRow - 4, fontSize: legendRow * 0.52 }}
+            initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: 0.2 + i * 0.03 }}>
+            <span className="w-[52px] flex-none">{r.finish ? ordinal(r.finish) : "–"}</span>
+            <NumberDisc colors={horseColors(race, r)} value={r.number} size={legendRow - 12} className="rounded-full" />
+            <FitText>{r.name.toUpperCase()}</FitText>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}

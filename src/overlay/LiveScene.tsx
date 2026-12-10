@@ -7,6 +7,8 @@ import { RacecardScene } from "./RacecardScene";
 import { RaceListScene } from "./RaceListScene";
 import { ResultScene } from "./ResultScene";
 import { HorseScene } from "./HorseScene";
+import { LapsScene } from "./LapsScene";
+import { PositionScene } from "./PositionScene";
 
 /** What one Active value draws. A deleted race or horse falls back to the home page. */
 export function Scene({ id }: { id: string }) {
@@ -19,6 +21,8 @@ export function Scene({ id }: { id: string }) {
   }
   const race = a.view === "home" ? undefined : d.races.find((r) => r.id === a.raceId);
   if (!race) return <RaceListScene />;
+  if (a.view === "laps") return <LapsScene race={race} />;
+  if (a.view === "position") return <PositionScene race={race} />;
   return a.view === "result" ? <ResultScene race={race} /> : <RacecardScene race={race} />;
 }
 
