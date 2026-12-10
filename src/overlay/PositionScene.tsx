@@ -7,7 +7,7 @@ import { motion } from "motion/react";
 import type { Race } from "../lib/model";
 import { cx } from "@otamasing/broadcast-shared/lib/cx";
 import { FitText } from "@otamasing/broadcast-shared/components/FitText";
-import { gaps, lapRunners, sectionCount, sectionEnds } from "../lib/laps";
+import { gaps, lapRunners, leaderIndexes, sectionCount, sectionEnds } from "../lib/laps";
 import { ordinal } from "../lib/labels";
 import { DIM_HL, horseColors, LapTag, NumberDisc, useLapHighlight } from "./LapsScene";
 import { RaceBackground, RaceTitle, SIDE, TABLE_TOP } from "./RaceBackdrop";
@@ -35,17 +35,21 @@ export function PositionScene({ race }: { race: Race }) {
   const worst = Math.max(0.5, ...g.flat());
   const yMax = Math.min(MAX_GAP, Math.ceil(worst * 2) / 2);
   const x = (s: number) => PL + ((s + 0.5) / count) * (W - PL - PR);
-  const y = (v: number) => PT + (Math.min(v, yMax) / yMax) * (H - PT - PB);
+  // the leader sits alone in the band on top; +0.0 (level with it, but not in front) is the next row down
+  const ZERO = PT + 2 * R + 26;
+  const y = (v: number) => ZERO + (Math.min(v, yMax) / yMax) * (H - ZERO - PB);
+  const lead = leaderIndexes(runners, g, race.leaders);
+  const cyOf = (i: number, s: number) => (lead[s] === i ? PT : y(g[i][s]));
   const ticks = Array.from({ length: Math.round(yMax / 0.5) + 1 }, (_, i) => i * 0.5);
   const top3 = [1, 2, 3].map((p) => runners.findIndex((r) => r.finish === p));
 
   // each disc keeps its height; one that would cover a disc already placed in the column moves sideways
   // to the nearest free slot (0, +1, -1, +2, -2 ...), so horses close together sit side by side
   const discs = ends.flatMap((_, s) => {
-    const order = runners.map((_, i) => i).sort((a, b) => g[a][s] - g[b][s] || runners[a].number - runners[b].number);
+    const order = runners.map((_, i) => i).sort((a, b) => cyOf(a, s) - cyOf(b, s) || runners[a].number - runners[b].number);
     const out: { i: number; s: number; cx: number; cy: number; over: number | null }[] = [];
     for (const i of order) {
-      const cy = y(g[i][s]);
+      const cy = cyOf(i, s);
       const slot = [0, 1, -1, 2, -2, 3, -3, 4].find((k) => !out.some((o) => Math.hypot(o.cx - (x(s) + k * (2 * R + 2)), o.cy - cy) < 2 * R)) ?? 4;
       out.push({ i, s, cx: x(s) + slot * (2 * R + 2), cy, over: g[i][s] > yMax ? g[i][s] : null });
     }
@@ -64,11 +68,11 @@ export function PositionScene({ race }: { race: Race }) {
         <svg width={W} height={H} className="absolute inset-0 overflow-visible font-display">
           {/* leader band */}
           <rect x={PL - 20} y={PT - R - 6} width={W - PL - PR + 40} height={2 * R + 12} fill="rgb(255 237 13 / .14)" />
-          <text x={16} y={PT - 34} fill="var(--color-yellow)" fontSize={22} fontWeight={700} letterSpacing=".06em">LEADER</text>
+          <text x={PL - 30} y={PT + 8} textAnchor="end" fill="var(--color-yellow)" fontSize={22} fontWeight={700} letterSpacing=".04em">LEADER</text>
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={PL - 20} x2={W - PR + 20} y1={y(t)} y2={y(t)} stroke="rgb(255 255 255 / .14)" strokeWidth={t === 0 ? 0 : 1.5} />
-              <text x={PL - 30} y={y(t) + 8} textAnchor="end" fill="#FFFFFF" fontSize={24} fontWeight={600}>{t === 0 ? "0.0" : `+${t.toFixed(1)}`}</text>
+              <line x1={PL - 20} x2={W - PR + 20} y1={y(t)} y2={y(t)} stroke="rgb(255 255 255 / .14)" strokeWidth={1.5} />
+              <text x={PL - 30} y={y(t) + 8} textAnchor="end" fill="#FFFFFF" fontSize={24} fontWeight={600}>+{t.toFixed(1)}</text>
             </g>
           ))}
           {ends.map((m, s) => (
@@ -77,7 +81,7 @@ export function PositionScene({ race }: { race: Race }) {
               <text x={x(s)} y={H - 22} textAnchor="middle" fill="#FFFFFF" fontSize={26} fontWeight={700}>{m}M</text>
             </g>
           ))}
-          <text x={22} y={(PT + H - PB) / 2} fill="rgb(255 255 255 / .7)" fontSize={20} fontWeight={600} letterSpacing=".06em" textAnchor="middle" transform={`rotate(-90 22 ${(PT + H - PB) / 2})`}>SECONDS BEHIND LEADER</text>
+          <text x={22} y={(ZERO + H - PB) / 2} fill="rgb(255 255 255 / .7)" fontSize={20} fontWeight={600} letterSpacing=".06em" textAnchor="middle" transform={`rotate(-90 22 ${(ZERO + H - PB) / 2})`}>SECONDS BEHIND LEADER</text>
           {/* faint lines of every horse (a lit-up horse gets a solid white one), then the first three on top */}
           {runners.map((r, i) => !top3.includes(i) && (
             <g key={r.number} style={fade(r.number)}>

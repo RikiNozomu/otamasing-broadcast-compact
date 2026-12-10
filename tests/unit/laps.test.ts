@@ -55,3 +55,18 @@ describe("typing laps in the dock", () => {
     expect(parseLaps("0 12")).toBeNull();
   });
 });
+
+describe("the leader row", () => {
+  it("is one horse per section: the named one when the times tie, else the best finisher", async () => {
+    const { leaderIndexes } = await import("../../src/lib/laps");
+    const runners = [{ number: 4, finish: 3 }, { number: 10, finish: 5 }, { number: 11, finish: 1 }];
+    const g = [[0, 0], [0, 0.2], [0.3, 0]];
+    expect(leaderIndexes(runners, g, [10, null])).toEqual([1, 2]);
+    expect(leaderIndexes(runners, g)).toEqual([0, 2]);
+    // a name that is not 0.0 behind is ignored
+    expect(leaderIndexes(runners, g, [11])).toEqual([0, 2]);
+    const { parseLeaders } = await import("../../src/dock/LapsPanel");
+    expect(parseLeaders("10 4 - 0")).toEqual([10, 4, null, null]);
+    expect(parseLeaders("10 x")).toBeNull();
+  });
+});

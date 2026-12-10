@@ -47,6 +47,13 @@ function TimesInput({ id, label, value, onSave }: { id: string; label: string; v
   );
 }
 
+/** "10 4 4 -" → [10, 4, 4, null] (a dash or 0 = no pick for that section); null when something else is typed. */
+export function parseLeaders(text: string): (number | null)[] | null {
+  const parts = text.trim().split(/[\s,]+/).filter(Boolean);
+  const out = parts.map((p) => (p === "-" || p === "0" ? null : /^\d{1,2}$/.test(p) ? +p : NaN));
+  return out.every((x) => x === null || (Number.isInteger(x) && x >= 1 && x <= 30)) ? out : null;
+}
+
 export function LapsPanel({ race, view }: { race: Race; view: "laps" | "position" }) {
   const count = sectionCount(race);
   const ends = count ? sectionEnds(race.distanceM ?? count * 200, count) : [];
@@ -62,7 +69,12 @@ export function LapsPanel({ race, view }: { race: Race; view: "laps" | "position
         {lapRunners(race).length ? <LapHighlightButtons race={race} /> : <p className={hintClass}>ยังไม่มีม้าที่ใส่แลปครบทุกช่วง</p>}
       </Section>
       {view === "position" ? (
-        <p className={hintClass}>กราฟตำแหน่งคำนวณจากแลปของม้าแต่ละตัว (เวลาสะสมเทียบกับตัวนำ) ไม่ต้องกรอกเพิ่ม แก้แลปได้ที่แท็บย่อย "แลป"</p>
+        <Section title="ผู้นำแต่ละช่วง">
+          <p className={hintClass}>กราฟตำแหน่งคำนวณจากแลป (เวลาสะสมเทียบกับตัวนำ) แถวบนสุดคือผู้นำตัวเดียว ตัวที่เวลาเท่ากันแต่อยู่หลังลงไปแถว +0.0 · ถ้าเวลาเท่ากันหลายตัว ใส่เบอร์ผู้นำแต่ละช่วงตามใบ JRA คั่นด้วยเว้นวรรค (ช่วงที่ไม่ระบุใส่ -) ถ้าไม่ใส่จะเลือกตัวที่เข้าเส้นอันดับดีกว่า</p>
+          <input key={race.leaders.join(" ")} id="lap-leaders" aria-label="เบอร์ผู้นำแต่ละช่วง" className={cx(inputClass, "font-mono text-xs")} placeholder="10 4 4 4 4 4 10 4 11"
+            defaultValue={race.leaders.map((x) => x ?? "-").join(" ")}
+            onBlur={(e) => { const v = parseLeaders(e.target.value); e.target.classList.toggle("!border-danger-ink", v == null); if (v) updateRace(race.id, (r) => ({ ...r, leaders: v })); }} />
+        </Section>
       ) : (
         <Section title="แลปไทม์ (วินาที ช่วงละ 200 ม.)">
           <p className={hintClass}>
