@@ -18,10 +18,12 @@ const TOP = 222;
 const W = 1920 - 2 * SIDE - LEGEND_W - 24, H = 1080 - TOP - 24;
 /** Plot area inside the chart box: room for the y labels on the left and the distances below. */
 const PL = 96, PR = 40, PT = 70, PB = 64;
-// 2R + the 1 px rings fits in 0.1 s of the tallest scale (+4.0), so discs one gap apart never overlap
+// 2R + the 1 px rings fits in 0.1 s of the tallest scale (+3.0), so discs one gap apart never overlap
 const R = 7;
-/** Gaps past this many seconds are drawn at the bottom edge with their value beside them. */
-const MAX_GAP = 4;
+/** Gaps past this many seconds go on a row under the scale with their value beside them (JRA style). */
+const MAX_GAP = 3;
+/** Height of that row, and the room a disc + its small "+3.8" takes in it. */
+const OVER_ROW = 2 * R + 14, OVER_SLOT = 2 * R + 40;
 const LINES = [
   { stroke: "var(--color-yellow)", dash: undefined, label: "1ST" },
   { stroke: "#FFFFFF", dash: "14 9", label: "2ND" },
@@ -40,7 +42,8 @@ export function PositionScene({ race }: { race: Race }) {
   const x = (s: number) => PL + ((s + 0.5) / count) * (W - PL - PR);
   // the leader sits alone in the band on top; +0.0 (level with it, but not in front) is the next row down
   const ZERO = PT + 2 * R + 26;
-  const y = (v: number) => ZERO + (Math.min(v, yMax) / yMax) * (H - ZERO - PB);
+  const bottom = H - PB - (worst > yMax ? OVER_ROW : 0);
+  const y = (v: number) => (v > yMax ? bottom + OVER_ROW - R : ZERO + (v / yMax) * (bottom - ZERO));
   const lead = leaderIndexes(runners, g, race.leaders);
   const cyOf = (i: number, s: number) => (lead[s] === i ? PT : y(g[i][s]));
   const ticks = Array.from({ length: Math.round(yMax / 0.5) + 1 }, (_, i) => i * 0.5);
@@ -56,11 +59,13 @@ export function PositionScene({ race }: { race: Race }) {
       if (last && lead[s] !== last[0] && lead[s] !== i && Math.abs(cyOf(i, s) - cyOf(last[0], s)) < 0.5) last.push(i);
       else groups.push([i]);
     }
-    return groups.flatMap((grp) => {
+    // past the scale: one row, the disc on the section line and the next ones to its right, smallest gap first
+    const past = order.filter((i) => lead[s] !== i && g[i][s] > yMax).sort((a, b) => g[a][s] - g[b][s] || runners[a].number - runners[b].number);
+    return [...past.map((i, k) => ({ i, s, cx: x(s) + k * OVER_SLOT, cy: cyOf(i, s), over: g[i][s] as number | null })), ...groups.filter((grp) => !past.includes(grp[0])).flatMap((grp) => {
       const cy = cyOf(grp[0], s);
       return [...grp].sort((a, b) => runners[a].number - runners[b].number)
-        .map((i, k) => ({ i, s, cx: x(s) + (k - (grp.length - 1) / 2) * (2 * R + 2), cy, over: g[i][s] > yMax ? g[i][s] : null }));
-    });
+        .map((i, k) => ({ i, s, cx: x(s) + (k - (grp.length - 1) / 2) * (2 * R + 2), cy, over: null }));
+    })];
   });
   const at = new Map(discs.map((d) => [`${d.i}-${d.s}`, d]));
   const path = (i: number) => g[i].map((_, s) => { const d = at.get(`${i}-${s}`)!; return `${s ? "L" : "M"}${d.cx.toFixed(1)},${d.cy.toFixed(1)}`; }).join(" ");
@@ -110,7 +115,7 @@ export function PositionScene({ race }: { race: Race }) {
             initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25, delay: 0.3 + (d.s / count) * 1.6 }}>
             <span className="flex items-center" style={fade(runners[d.i].number)}>
               <NumberDisc colors={horseColors(race, runners[d.i])} value={runners[d.i].number} size={2 * R} className="rounded-full shadow-[0_0_0_1px_#fff,0_2px_6px_rgb(0_0_0/.45)]" />
-              {d.over != null && <span className="ml-1.5 font-display text-[22px] font-bold text-white">+{d.over.toFixed(1)}</span>}
+              {d.over != null && <span className="ml-1 font-display text-[15px] font-bold text-white/85">+{d.over.toFixed(1)}</span>}
             </span>
           </motion.div>
         ))}
