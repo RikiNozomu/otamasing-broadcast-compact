@@ -18,7 +18,8 @@ const TOP = 222;
 const W = 1920 - 2 * SIDE - LEGEND_W - 24, H = 1080 - TOP - 24;
 /** Plot area inside the chart box: room for the y labels on the left and the distances below. */
 const PL = 96, PR = 40, PT = 70, PB = 64;
-const R = 9;
+// 2R + the 1 px rings fits in 0.1 s of the tallest scale (+4.0), so discs one gap apart never overlap
+const R = 7;
 /** Gaps past this many seconds are drawn at the bottom edge with their value beside them. */
 const MAX_GAP = 4;
 const LINES = [
@@ -58,7 +59,7 @@ export function PositionScene({ race }: { race: Race }) {
     return groups.flatMap((grp) => {
       const cy = cyOf(grp[0], s);
       return [...grp].sort((a, b) => runners[a].number - runners[b].number)
-        .map((i, k) => ({ i, s, cx: x(s) + (k - (grp.length - 1) / 2) * 2 * R, cy, over: g[i][s] > yMax ? g[i][s] : null }));
+        .map((i, k) => ({ i, s, cx: x(s) + (k - (grp.length - 1) / 2) * (2 * R + 2), cy, over: g[i][s] > yMax ? g[i][s] : null }));
     });
   });
   const at = new Map(discs.map((d) => [`${d.i}-${d.s}`, d]));
@@ -108,7 +109,7 @@ export function PositionScene({ race }: { race: Race }) {
             style={{ left: d.cx - R, top: d.cy - R, zIndex: hl.has(runners[d.i].number) ? 1 : undefined }}
             initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25, delay: 0.3 + (d.s / count) * 1.6 }}>
             <span className="flex items-center" style={fade(runners[d.i].number)}>
-              <NumberDisc colors={horseColors(race, runners[d.i])} value={runners[d.i].number} size={2 * R} className="rounded-full shadow-[0_0_0_1.5px_#fff,0_2px_6px_rgb(0_0_0/.45)]" />
+              <NumberDisc colors={horseColors(race, runners[d.i])} value={runners[d.i].number} size={2 * R} className="rounded-full shadow-[0_0_0_1px_#fff,0_2px_6px_rgb(0_0_0/.45)]" />
               {d.over != null && <span className="ml-1.5 font-display text-[22px] font-bold text-white">+{d.over.toFixed(1)}</span>}
             </span>
           </motion.div>
