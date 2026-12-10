@@ -960,3 +960,23 @@ test("lap time and position pages come from the runners' laps", async ({ context
   await expect(pos.getByTestId("disc")).toHaveCount(16 * 9);
   await expect(pos.getByTestId("position-legend")).toContainText("MIKKI FIGHT");
 });
+
+test("lap pages: horses are lit up one by one from the dock, the rest dim", async ({ context }) => {
+  const { dock, overlay } = await open(context);
+  await dock.getByTestId("import-file").setInputFiles("docs/example-laps.json");
+  await dock.getByRole("button", { name: "แทนที่รายการแข่งทั้งหมด" }).click();
+  await dock.getByRole("button", { name: "ตั้งแลปไทม์ 11R Champions Cup เป็น Active" }).click();
+  const laps = overlay.locator("[data-layer][data-active] [data-testid=laps]");
+  await dock.getByRole("button", { name: "ไฮไลต์เบอร์ 7" }).click();
+  await dock.getByRole("button", { name: "ไฮไลต์เบอร์ 11" }).click();
+  await expect(laps.locator("[data-no][data-hl]")).toHaveCount(2);
+  await expect(laps.locator("[data-no='4']").locator("..")).toHaveCSS("opacity", "0.3");
+  // off again
+  await dock.getByRole("button", { name: "เอาไฮไลต์เบอร์ 7 ออก" }).click();
+  await expect(laps.locator("[data-no][data-hl]")).toHaveAttribute("data-no", "11");
+  // same picks on the position page
+  await dock.getByRole("button", { name: "ตั้งแผนที่ตำแหน่ง 11R Champions Cup เป็น Active" }).click();
+  await expect(overlay.locator("[data-layer][data-active] [data-testid=position-legend] [data-hl]")).toHaveCount(1);
+  await dock.getByRole("button", { name: "ล้างไฮไลต์" }).click();
+  await expect(overlay.locator("[data-layer][data-active] [data-testid=position-legend] [data-hl]")).toHaveCount(0);
+});

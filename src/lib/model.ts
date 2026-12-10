@@ -158,6 +158,8 @@ export const RaceSchema = z
     highlight: z.number().int().nullable().default(null),
     /** Official furlong (section) times of the race, same sections as runners[].laps; shown under the lap table. */
     furlongs: z.array(z.number().positive().max(60)).default([]),
+    /** Horses (by number) lit up on the lap and position pages; the rest dim. Empty = no highlight. */
+    lapHighlight: z.array(z.number().int().min(1).max(MAX_RUNNERS)).default([]),
     style: StyleSchema.default({}),
     result: ResultViewSchema.default({}),
     /** Racecard paging (10 horses a page). */

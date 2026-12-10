@@ -43,8 +43,17 @@ export function NumberDisc({ colors, value, size, className }: { colors: readonl
   );
 }
 
+/** Opacity of a horse that is not lit up while others are (lap and position pages). */
+export const DIM_HL = 0.3;
+/** The horses lit up from the dock, and whether a horse is dimmed (some are lit, this one is not). */
+export function useLapHighlight(race: Race) {
+  const hl = new Set(race.lapHighlight);
+  return { hl, dim: (no: number) => hl.size > 0 && !hl.has(no) };
+}
+
 export function LapsScene({ race }: { race: Race }) {
   const runners = lapRunners(race);
+  const { hl, dim } = useLapHighlight(race);
   const count = sectionCount(race);
   const ends = sectionEnds(race.distanceM ?? count * 200, count);
   const official = race.furlongs.length === count ? race.furlongs : null;
@@ -80,15 +89,17 @@ export function LapsScene({ race }: { race: Race }) {
           {showSpeed && <><span className={head}>{"TOP KM/H\n1ST HALF"}</span><span className={head}>{"TOP KM/H\n2ND HALF"}</span></>}
         </div>
         {runners.map((r, i) => (
-          <motion.div key={r.number} data-no={r.number} className="grid gap-x-[3px]" style={{ gridTemplateColumns: cols, height: rowH - 3, fontSize: fs }}
+          <div key={r.number} className="transition-opacity duration-300" style={{ opacity: dim(r.number) ? DIM_HL : 1 }}>
+          <motion.div data-no={r.number} data-hl={hl.has(r.number) ? "" : undefined} className="grid gap-x-[3px]" style={{ gridTemplateColumns: cols, height: rowH - 3, fontSize: fs }}
             initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.3, ease: EASE, delay: 0.2 + i * 0.03 } }}>
             {showPos && <span className={cx(bandCell, "font-bold")}>{r.finish ? ordinal(r.finish) : "–"}</span>}
             <span className={cx(cell, "font-bold")}><NumberDisc colors={horseColors(race, r)} value={r.number} size={rowH - 3} className="!h-full !w-full" /></span>
-            <span className={cx(bandCell, "justify-start px-4 font-bold")}><FitText>{r.name.toUpperCase()}</FitText></span>
+            <span className={cx(bandCell, "justify-start px-4 font-bold transition-colors duration-300", hl.has(r.number) && "bg-yellow text-navy")}><FitText>{r.name.toUpperCase()}</FitText></span>
             {r.laps.map((x, s) => <span key={s} data-testid="lap" data-heat={lapHeat[s][i]} className={bandCell} style={lit(lapHeat[s][i])}>{x.toFixed(1)}</span>)}
             {sumKeys.map((k) => <span key={k} data-testid={`sum-${k}`} className={cx(bandCell, k === "time" && "font-bold")} style={lit(sumHeat[k][i])}>{fmtTime(rowSums[i][k])}</span>)}
             {showSpeed && [0, 1].map((k) => <span key={k} data-testid="speed" className={bandCell} style={lit(speedHeat[k][i])}>{r.topSpeed?.[k]?.toFixed(1) ?? "–"}</span>)}
           </motion.div>
+          </div>
         ))}
         {official && officialSums && (
           <motion.div data-testid="official" className="mt-[7px] grid gap-x-[3px] border-t-[3px] border-yellow pt-[6px]" style={{ gridTemplateColumns: cols, height: OFFICIAL_H }}

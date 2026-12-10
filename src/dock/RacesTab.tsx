@@ -15,7 +15,7 @@ import { ExportPanel } from "./ExportPanel";
 import { LowerThirdSection } from "./LowerThirdSection";
 import { RaceNowSection } from "./RaceNowSection";
 import { CardPageButtons } from "./CardPagesSection";
-import { hasLaps } from "../lib/laps";
+import { hasLaps, lapRunners } from "../lib/laps";
 import { cx } from "@otamasing/broadcast-shared/lib/cx";
 import { Button } from "@otamasing/broadcast-shared/components/Button";
 import { Field, inputClass } from "../components/Field";
@@ -55,6 +55,29 @@ function ActiveRow({ id, on, round, title, facts, label, onPick, side, home, bad
 }
 
 /** Page buttons under a race whose result is on screen; the page on screen follows auto page turning. */
+/** Under the race while its lap or position page is on: one button per horse to light it up (several at once), the rest dim. */
+function LapHighlightButtons({ race }: { race: Race }) {
+  const hl = race.lapHighlight;
+  const set = (lapHighlight: number[]) => updateRace(race.id, (r) => ({ ...r, lapHighlight }));
+  return (
+    <div className="mt-1 ml-[26px] grid gap-1" data-testid="lap-hl">
+      <span className="text-[13px]">ไฮไลต์ม้า (กดเปิด/ปิดทีละตัว ได้หลายตัว ตัวอื่นจะจางลง)</span>
+      <div className="grid grid-cols-8 gap-1">
+        {lapRunners(race).map((h) => {
+          const on = hl.includes(h.number);
+          return (
+            <button key={h.number} type="button" data-lap-hl={h.number} aria-pressed={on} title={h.name}
+              aria-label={on ? `เอาไฮไลต์เบอร์ ${h.number} ออก` : `ไฮไลต์เบอร์ ${h.number}`}
+              className={cx("border-2 py-[3px] font-display text-[17px] font-bold", on ? "border-yellow bg-yellow text-navy" : "border-white bg-navy text-white")}
+              onClick={() => set(on ? hl.filter((x) => x !== h.number) : [...hl, h.number])}>{h.number}</button>
+          );
+        })}
+      </div>
+      {hl.length > 0 && <Button className="w-max px-2.5 py-[3px] text-xs" onClick={() => set([])}>ล้างไฮไลต์</Button>}
+    </div>
+  );
+}
+
 function QuickResultPages({ race }: { race: Race }) {
   const p = useResultPage(race);
   return (
@@ -130,7 +153,7 @@ export function RacesTab({ onEdit, toast }: { onEdit: (id: string) => void; toas
     const id = newId();
     update((x) => ({
       ...x,
-      races: [...x.races, { id, date: new Date().toISOString().slice(0, 10), course: "", round: "", postTime: "", name: "New Race", jpName: "", subtitle: "", grade: null, jump: false, drawPending: false, class: null, surface: "Turf", distanceM: null, weather: null, highlight: null, furlongs: [], style: newStyle(), result: newResult(), card: newCard(), photos: newPhotos(), runners: Array.from({ length: 8 }, (_, i) => ({ ...sampleRunner(i), name: `Horse ${i + 1}`, jockey: "", fav: null, age: null, sex: null, horseWeight: null, horseWeightChange: null, weight: null })) }],
+      races: [...x.races, { id, date: new Date().toISOString().slice(0, 10), course: "", round: "", postTime: "", name: "New Race", jpName: "", subtitle: "", grade: null, jump: false, drawPending: false, class: null, surface: "Turf", distanceM: null, weather: null, highlight: null, furlongs: [], lapHighlight: [], style: newStyle(), result: newResult(), card: newCard(), photos: newPhotos(), runners: Array.from({ length: 8 }, (_, i) => ({ ...sampleRunner(i), name: `Horse ${i + 1}`, jockey: "", fav: null, age: null, sex: null, horseWeight: null, horseWeightChange: null, weight: null })) }],
     }));
     onEdit(id);
   };
@@ -259,6 +282,7 @@ export function RacesTab({ onEdit, toast }: { onEdit: (id: string) => void; toas
               </span>
             </div>
             {resultOn && <QuickResultPages race={x} />}
+            {(lapsOn || posOn) && <LapHighlightButtons race={x} />}
             {on && a.view === "card" && <CardPageButtons race={x} className="mt-1 ml-[26px]" testId="quick-card-pages" />}
             </motion.div>
           );

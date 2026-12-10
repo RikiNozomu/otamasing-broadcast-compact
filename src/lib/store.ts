@@ -76,6 +76,7 @@ export function getData(): AppData {
     r.photos ??= { ...newPhotos(), card: { ...newPhotos().card, keys: data.images[raceImageKey(r.id)] ? [raceImageKey(r.id)] : [] } };
     // saved before the lap pages
     r.furlongs ??= [];
+    r.lapHighlight ??= [];
     for (const h of r.runners) { h.finish ??= null; h.outcome ??= null; h.time ??= ""; h.margin ??= ""; h.laps ??= []; h.topSpeed ??= null; }
   }
   cache = data;
