@@ -18,7 +18,7 @@ const TOP = 222;
 const W = 1920 - 2 * SIDE - LEGEND_W - 24, H = 1080 - TOP - 24;
 /** Plot area inside the chart box: room for the y labels on the left and the distances below. */
 const PL = 96, PR = 40, PT = 70, PB = 64;
-const R = 11;
+const R = 9;
 /** Gaps past this many seconds are drawn at the bottom edge with their value beside them. */
 const MAX_GAP = 4;
 const LINES = [
@@ -45,17 +45,21 @@ export function PositionScene({ race }: { race: Race }) {
   const ticks = Array.from({ length: Math.round(yMax / 0.5) + 1 }, (_, i) => i * 0.5);
   const top3 = [1, 2, 3].map((p) => runners.findIndex((r) => r.finish === p));
 
-  // each disc keeps its height; one that would cover a disc already placed in the column moves sideways
-  // to the nearest free slot (0, +1, -1, +2, -2 ...), so horses close together sit side by side
+  // horses level with each other (same gap) sit side by side, touching and centred on the section,
+  // in number order (JRA style); a different gap keeps its own height even when the discs overlap a little
   const discs = ends.flatMap((_, s) => {
     const order = runners.map((_, i) => i).sort((a, b) => cyOf(a, s) - cyOf(b, s) || runners[a].number - runners[b].number);
-    const out: { i: number; s: number; cx: number; cy: number; over: number | null }[] = [];
+    const groups: number[][] = [];
     for (const i of order) {
-      const cy = cyOf(i, s);
-      const slot = [0, 1, -1, 2, -2, 3, -3, 4].find((k) => !out.some((o) => Math.hypot(o.cx - (x(s) + k * (2 * R + 2)), o.cy - cy) < 2 * R)) ?? 4;
-      out.push({ i, s, cx: x(s) + slot * (2 * R + 2), cy, over: g[i][s] > yMax ? g[i][s] : null });
+      const last = groups.at(-1);
+      if (last && lead[s] !== last[0] && lead[s] !== i && Math.abs(cyOf(i, s) - cyOf(last[0], s)) < 0.5) last.push(i);
+      else groups.push([i]);
     }
-    return out;
+    return groups.flatMap((grp) => {
+      const cy = cyOf(grp[0], s);
+      return [...grp].sort((a, b) => runners[a].number - runners[b].number)
+        .map((i, k) => ({ i, s, cx: x(s) + (k - (grp.length - 1) / 2) * 2 * R, cy, over: g[i][s] > yMax ? g[i][s] : null }));
+    });
   });
   const at = new Map(discs.map((d) => [`${d.i}-${d.s}`, d]));
   const path = (i: number) => g[i].map((_, s) => { const d = at.get(`${i}-${s}`)!; return `${s ? "L" : "M"}${d.cx.toFixed(1)},${d.cy.toFixed(1)}`; }).join(" ");
@@ -104,7 +108,7 @@ export function PositionScene({ race }: { race: Race }) {
             style={{ left: d.cx - R, top: d.cy - R, zIndex: hl.has(runners[d.i].number) ? 1 : undefined }}
             initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25, delay: 0.3 + (d.s / count) * 1.6 }}>
             <span className="flex items-center" style={fade(runners[d.i].number)}>
-              <NumberDisc colors={horseColors(race, runners[d.i])} value={runners[d.i].number} size={2 * R} className="rounded-full shadow-[0_2px_6px_rgb(0_0_0/.45)]" />
+              <NumberDisc colors={horseColors(race, runners[d.i])} value={runners[d.i].number} size={2 * R} className="rounded-full shadow-[0_0_0_1.5px_#fff,0_2px_6px_rgb(0_0_0/.45)]" />
               {d.over != null && <span className="ml-1.5 font-display text-[22px] font-bold text-white">+{d.over.toFixed(1)}</span>}
             </span>
           </motion.div>
