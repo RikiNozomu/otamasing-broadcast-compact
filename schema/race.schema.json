@@ -858,6 +858,13 @@
                     },
                     "default": {}
                   },
+                  "credits": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "default": {}
+                  },
                   "index": {
                     "type": "integer",
                     "minimum": 0,

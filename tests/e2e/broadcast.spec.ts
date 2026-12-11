@@ -548,6 +548,12 @@ test("horse tab: put a horse on screen, profile then past races newest first, cu
   await expect(dock.getByTestId("photo-pos-horse")).toHaveText("2 / 2");
   await expect(scene.getByTestId("horse-photo")).toHaveAttribute("data-has", "");
   await expect(scene).not.toHaveAttribute("data-full", "");
+  // a photo credit shows inside the picture's frame, for that picture only
+  await dock.getByTestId("photo-credit-horse").fill("Photo: Cake6 / CC BY-SA 3.0");
+  await expect(scene.getByTestId("horse-photo").getByTestId("photo-credit")).toHaveText("Photo: Cake6 / CC BY-SA 3.0");
+  await dock.getByRole("button", { name: "รูปม้าก่อนหน้า" }).click();
+  await expect(scene.getByTestId("photo-credit")).toHaveCount(0);
+  await dock.getByRole("button", { name: "รูปม้าถัดไป" }).click();
   await expect(scene.getByTestId("horse-page-title").filter({ hasText: "PROFILE" })).toHaveCount(1);
   // a very long owner stays on one line (squeezed) and never reaches the PROFILE heading; the trainer stays on one line too
   await dock.locator("#h-owner").fill("OGMA Investments LLC, Al Otaibi, Saleh, TCC Stables LLC, YNG Stables LLC, High Step Racing and JR Ranch");

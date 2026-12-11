@@ -54,9 +54,10 @@ export function getData(): AppData {
     h.sex ??= null;
     h.sireSire ??= ""; h.sireDam ??= ""; h.damDam ??= "";
     // one picture per horse before the slideshow
-    if (!h.photos) h.photos = { keys: data.images[horsePhotoKey(h.id)] ? [horsePhotoKey(h.id)] : [], frames: {}, index: 0, auto: false, seconds: 5, since: 0 };
+    if (!h.photos) h.photos = { keys: data.images[horsePhotoKey(h.id)] ? [horsePhotoKey(h.id)] : [], frames: {}, credits: {}, index: 0, auto: false, seconds: 5, since: 0 };
     // saved before pictures could be moved and zoomed
     h.photos.frames ??= {};
+    h.photos.credits ??= {};
   }
   // saved before the lower third; a runner whose race is gone is hidden
   data.lowerThird = { ...newLowerThird(), ...data.lowerThird };
