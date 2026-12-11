@@ -63,7 +63,8 @@ function HorsePhotosSection({ h }: { h: Horse }) {
           const s = y.photos, at = s.keys.indexOf(k), cur = Math.max(0, shownIndex(s));
           const keys = s.keys.filter((z) => z !== k);
           const { [k]: _gone, ...frames } = s.frames;
-          return { ...y, photos: showPhoto({ ...s, keys, frames }, cur > at ? cur - 1 : cur) };
+          const { [k]: _credit, ...credits } = s.credits;
+          return { ...y, photos: showPhoto({ ...s, keys, frames, credits }, cur > at ? cur - 1 : cur) };
         }),
       };
     });
@@ -77,6 +78,13 @@ function HorsePhotosSection({ h }: { h: Horse }) {
         </div>
       )}
       {cur && <PhotoFrameEditor key={cur} k={cur} rev={d.images[cur]} n={shown + 1} frame={frameOf(set.frames, cur)} onChange={(f) => save((s) => ({ ...s, frames: withFrame(s.frames, cur, f) }))} />}
+      {cur && (
+        <label className="grid gap-1 text-[13px]" htmlFor="horse-photo-credit">
+          <span>เครดิตรูปที่ {shown + 1} (ขึ้นด้านล่างในกรอบรูปบนจอ)</span>
+          <input id="horse-photo-credit" data-testid="photo-credit-horse" className={inputClass} placeholder="เช่น Photo: Cake6 / CC BY-SA 3.0" value={set.credits[cur] ?? ""}
+            onChange={(e) => { const v = e.target.value; save((s) => ({ ...s, credits: { ...s.credits, [cur]: v } })); }} />
+        </label>
+      )}
       <div className="flex flex-wrap items-center gap-1.5">
         <label className={buttonClass("primary")} htmlFor="horse-photos">เพิ่มรูป…</label>
         <input type="file" id="horse-photos" data-testid="add-photos-horse" accept="image/*" multiple hidden onChange={(e) => { const f = e.target.files; add(f).finally(() => { e.target.value = ""; }); }} />

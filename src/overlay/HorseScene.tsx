@@ -108,6 +108,9 @@ function HorsePhoto({ h }: { h: Horse }) {
         )}
         {/* the right edge melts into the navy, and a yellow rule marks the edge */}
         <div className="absolute inset-y-0 right-0 w-40 bg-[linear-gradient(90deg,transparent,rgb(0_21_125/.85))]" />
+        {key && h.photos.credits[key] && (
+          <div data-testid="photo-credit" className="absolute bottom-5 left-6 max-w-[calc(100%-96px)] line-clamp-3 font-body text-[18px] leading-[1.3] font-medium text-white/80 [text-shadow:0_1px_6px_rgb(0_0_0/.85)]">{h.photos.credits[key]}</div>
+        )}
       </div>
       <div className="absolute inset-y-0 w-[6px] bg-yellow" style={{ left: PHOTO_W - 6 }} />
       <Logo className="absolute top-[34px] right-[60px] w-48" />

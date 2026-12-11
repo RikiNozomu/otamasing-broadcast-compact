@@ -71,6 +71,8 @@ export const HorsePhotosSchema = z.object({
   keys: z.array(z.string()).default([]),
   /** Position and zoom of each picture, by its name; a picture left out is centred and not zoomed. */
   frames: z.record(z.string(), PhotoFrameSchema).default({}),
+  /** Photo credit of each picture, by its name, shown small under the picture on screen ("" or left out = none). */
+  credits: z.record(z.string(), z.string()).default({}),
   index: z.number().int().min(0).default(0),
   auto: z.boolean().default(false),
   seconds: z.number().min(1).max(600).default(5),

@@ -44,4 +44,12 @@ describe("horse picture position and zoom", () => {
     const next = mapImageRefs(d, (k) => (k === "image/1.png" ? "image/9.png" : null));
     expect(next.horses[0].photos.frames).toEqual({ "image/9.png": { x: 10, y: 20, zoom: 2 } });
   });
+  it("a picture's credit follows it when it is renamed and goes when it goes; older files have none", () => {
+    expect(HorseSchema.parse({ name: "Old", photos: { keys: ["a"] } }).photos.credits).toEqual({});
+    const d = sampleData();
+    d.horses[0].photos.keys = ["image/1.png", "image/2.png"];
+    d.horses[0].photos.credits = { "image/1.png": "Photo: A", "image/2.png": "Photo: B" };
+    const next = mapImageRefs(d, (k) => (k === "image/1.png" ? "image/9.png" : null));
+    expect(next.horses[0].photos.credits).toEqual({ "image/9.png": "Photo: A" });
+  });
 });
