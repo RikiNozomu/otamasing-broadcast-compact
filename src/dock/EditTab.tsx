@@ -1,11 +1,11 @@
 /** Tab "การแข่งขัน": pick any race, edit its data (ข้อมูล), its result (ผล), its lap times (แลป / ตำแหน่ง) or its own style (สไตล์). A scene that is not on screen shows a preview. */
-import { WEATHERS, type Weather } from "@otamasing/broadcast-shared/lib/weather";
+import { WEATHERS, type Weather } from "@talkmazing/broadcast-shared/lib/weather";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { CLASSES, exportFile, parseActive, resultOf, lapsOf, positionOf, GRADES, MAX_RUNNERS, MIN_RUNNERS, SEXES, SEX_TH, SURFACES, type Grade, type Race, type RaceClass, type Runner, type Scheme, type Style } from "../lib/model";
-import { customPair, US } from "@otamasing/broadcast-shared/lib/colors";
+import { customPair, US } from "@talkmazing/broadcast-shared/lib/colors";
 import { ExportPanel } from "./ExportPanel";
-import { cx } from "@otamasing/broadcast-shared/lib/cx";
+import { cx } from "@talkmazing/broadcast-shared/lib/cx";
 import { update, updateRace, useData } from "../lib/store";
 import { RacecardScene } from "../overlay/RacecardScene";
 import { ResultScene } from "../overlay/ResultScene";
@@ -14,10 +14,10 @@ import { LapsPanel } from "./LapsPanel";
 import { LapsScene } from "../overlay/LapsScene";
 import { PositionScene } from "../overlay/PositionScene";
 import { Stage } from "../overlay/Stage";
-import { Button } from "@otamasing/broadcast-shared/components/Button";
+import { Button } from "@talkmazing/broadcast-shared/components/Button";
 import { Field, inputClass } from "../components/Field";
-import { Section, hintClass } from "@otamasing/broadcast-shared/components/Section";
-import { Switch } from "@otamasing/broadcast-shared/components/Switch";
+import { Section, hintClass } from "@talkmazing/broadcast-shared/components/Section";
+import { Switch } from "@talkmazing/broadcast-shared/components/Switch";
 import { FlagPicker } from "./FlagPicker";
 import { CardPagesSection } from "./CardPagesSection";
 import { pageOfHorse, showCardPage } from "../lib/cardPages";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { exportFile, mergeImport, parseFile, type AppData } from "../../src/lib/model";
 import { sampleData } from "../../src/lib/sample";
-import { boxColors } from "@otamasing/broadcast-shared/lib/colors";
+import { boxColors } from "@talkmazing/broadcast-shared/lib/colors";
 import { lowerThirdBox, runnerColors, lowerThirdRunner, signedChange } from "../../src/overlay/LowerThird";
 
 const withLt = (patch: Partial<AppData["lowerThird"]>): AppData => {

@@ -10,7 +10,7 @@ import { LowerThird } from "./LowerThird";
 export function LowerThirdOverlay() {
   useEffect(() => {
     document.body.classList.add("overflow-hidden", "bg-transparent");
-    document.title = "โอตะม้าซิ่ง Broadcast Compact · Lower third";
+    document.title = "สนทนาม้าซิ่ง Broadcast Compact · Lower third";
   }, []);
   return (
     <div className="fixed inset-0 overflow-hidden" data-testid="lower-third-page">

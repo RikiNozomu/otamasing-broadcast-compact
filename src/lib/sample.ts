@@ -66,7 +66,7 @@ export function sampleHorse(): Horse {
   return {
     id: "sample-horse", name: "Sample Star", trainedIn: "JP", bornIn: "JP", foaled: "2022-03-14", coat: "Dark Bay",
     sex: "M",
-    sire: "Example Sire", dam: "Paper Princess", bms: "Old Champion", sireSire: "Grand Example", sireDam: "Model Mare", damDam: "Paper Queen", owner: "Otamasing Racing", trainer: "T. Example",
+    sire: "Example Sire", dam: "Paper Princess", bms: "Old Champion", sireSire: "Grand Example", sireDam: "Model Mare", damDam: "Paper Queen", owner: "Talkmazing Racing", trainer: "T. Example",
     photos: { keys: [], frames: {}, credits: {}, index: 0, auto: false, seconds: 5, since: 0 },
     silks: "Godolphin",
     record: { starts: 10, first: 5, second: 2, third: 1 }, earnings: 812_345_000, currency: "JPY",

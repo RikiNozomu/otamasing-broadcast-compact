@@ -5,9 +5,9 @@
  */
 import { motion } from "motion/react";
 import type { Race, Runner } from "../lib/model";
-import { boxColors, boxExtra, drawOf, numberFont } from "@otamasing/broadcast-shared/lib/colors";
-import { cx } from "@otamasing/broadcast-shared/lib/cx";
-import { FitText } from "@otamasing/broadcast-shared/components/FitText";
+import { boxColors, boxExtra, drawOf, numberFont } from "@talkmazing/broadcast-shared/lib/colors";
+import { cx } from "@talkmazing/broadcast-shared/lib/cx";
+import { FitText } from "@talkmazing/broadcast-shared/components/FitText";
 import { fmtTime, heat, lapRunners, sectionCount, sectionEnds, sums, SUMS, type SumKey } from "../lib/laps";
 import { ordinal } from "../lib/labels";
 import { EASE } from "./RacecardScene";

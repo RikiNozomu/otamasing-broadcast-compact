@@ -5,8 +5,8 @@
  */
 import { motion } from "motion/react";
 import type { Race } from "../lib/model";
-import { cx } from "@otamasing/broadcast-shared/lib/cx";
-import { FitText } from "@otamasing/broadcast-shared/components/FitText";
+import { cx } from "@talkmazing/broadcast-shared/lib/cx";
+import { FitText } from "@talkmazing/broadcast-shared/components/FitText";
 import { gaps, lapRunners, leaderIndexes, sectionCount, sectionEnds } from "../lib/laps";
 import { ordinal } from "../lib/labels";
 import { DIM_HL, horseColors, LapTag, NumberDisc, useLapHighlight } from "./LapsScene";

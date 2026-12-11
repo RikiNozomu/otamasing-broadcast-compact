@@ -4,13 +4,13 @@
  * The import schema fills defaults, so a hand-written file only needs the race facts and runners.
  */
 import { z } from "zod";
-import { WEATHER_KEYS } from "@otamasing/broadcast-shared/data";
+import { WEATHER_KEYS } from "@talkmazing/broadcast-shared/data";
 import { HorseSchema, HorseSettingsSchema, type Horse, type HorseSettings } from "./horseSchema.ts";
 
 export const MAX_RUNNERS = 30;
 export const MIN_RUNNERS = 2;
 
-import { SCHEMES, type Scheme } from "@otamasing/broadcast-shared/data";
+import { SCHEMES, type Scheme } from "@talkmazing/broadcast-shared/data";
 export { SCHEMES, type Scheme };
 export const TRANSITIONS = ["wipe", "slide", "fade", "none"] as const;
 export type Transition = (typeof TRANSITIONS)[number];
@@ -203,7 +203,7 @@ export type Home = z.infer<typeof HomeSchema>;
  */
 export const LOWER_THIRD_W = 1200;
 export const LOWER_THIRD_H = 150;
-/** Look of the plate: "brand" = the โอตะม้าซิ่ง design system, "tv" = like the Japanese TV graphic (Nopphorn's reference picture). */
+/** Look of the plate: "brand" = the สนทนาม้าซิ่ง design system, "tv" = like the Japanese TV graphic (Nopphorn's reference picture). */
 export const LOWER_THIRD_LOOKS = ["brand", "tv"] as const;
 export type LowerThirdLook = (typeof LOWER_THIRD_LOOKS)[number];
 export const LowerThirdSchema = z.object({

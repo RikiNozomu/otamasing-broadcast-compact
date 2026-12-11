@@ -9,7 +9,7 @@ import { sampleData } from "./sample";
 import { HOME_BG, raceImageKey } from "./images";
 import { horsePhotoKey, newHorseSettings, newHorseView } from "./horses";
 
-// own keys: this site shares the rikinozomu.github.io origin (and so its storage) with otamasing-broadcast
+// legacy keys, kept so saved data survives the talkmazing rebrand (own keys: this site shares the rikinozomu.github.io origin with otamasing-broadcast)
 export const STORAGE_KEY = "otamasing-broadcast-compact/v1";
 const CHANNEL = "otamasing-broadcast-compact";
 

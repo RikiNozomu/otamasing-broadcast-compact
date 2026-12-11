@@ -1,8 +1,8 @@
-# โอตะม้าซิ่ง Broadcast Compact
+# สนทนาม้าซิ่ง Broadcast Compact
 
 ต่อยอดจาก [otamasing-broadcast](https://github.com/RikiNozomu/otamasing-broadcast) โดยเปลี่ยนหน้าตา: ชื่อรายการอยู่ด้านบน (ชื่อ + ป้ายเกรด/Class หลังชื่อ แล้วบรรทัด วันที่ · รอบ · สนาม · ระยะ), ตารางรายชื่อม้าและผลการแข่งขันเต็มความกว้าง หน้าละไม่เกิน 10 แถว เปลี่ยนหน้าเองหรือให้วนอัตโนมัติ (ค่าเริ่มต้นเปลี่ยนเอง) และรูปฉากหลังเต็มจอมี gradient ทับ ข้อมูลเก็บแยกจากเว็บเดิม (คนละ localStorage key) ไฟล์ JSON ใช้ร่วมกันได้
 
-แผงควบคุมใน OBS (Custom Browser Dock) กับหน้าจอออกอากาศ (Browser Source) สำหรับ **การ์ดรายชื่อม้า** และ **รายการแข่งขัน** ของโอตะม้าซิ่ง เป็นเว็บ static บน GitHub Pages ไม่มี server ไม่มีล็อกอิน และไม่เกี่ยวกับเกม POG
+แผงควบคุมใน OBS (Custom Browser Dock) กับหน้าจอออกอากาศ (Browser Source) สำหรับ **การ์ดรายชื่อม้า** และ **รายการแข่งขัน** ของสนทนาม้าซิ่ง เป็นเว็บ static บน GitHub Pages ไม่มี server ไม่มีล็อกอิน และไม่เกี่ยวกับเกม POG
 
 | หน้า | URL | ใช้ใน OBS เป็น |
 | --- | --- | --- |
@@ -41,4 +41,4 @@ Stack: Vite + React + TypeScript, [Tailwind CSS v4](https://tailwindcss.com) (�
 
 ทุก PR รัน CI (typecheck, Vitest, Playwright) และ merge เข้า `main` แล้ว deploy ขึ้น GitHub Pages ให้เอง
 
-ฟอนต์ Otamasing Display / Otamasing Sans (OFL), โลโก้, วิดีโอฉากหลัง, ไอคอนสภาพอากาศ, ธง และสีเบอร์/ซอง มาจากแพ็กเกจกลาง [otamasing-broadcast-shared](https://github.com/RikiNozomu/otamasing-broadcast-shared) ธงจาก [flag-icons](https://github.com/lipis/flag-icons) (MIT)
+ฟอนต์ Talkmazing Display / Talkmazing Sans (OFL), โลโก้, วิดีโอฉากหลัง, ไอคอนสภาพอากาศ, ธง และสีเบอร์/ซอง มาจากแพ็กเกจกลาง [otamasing-broadcast-shared](https://github.com/RikiNozomu/otamasing-broadcast-shared) ธงจาก [flag-icons](https://github.com/lipis/flag-icons) (MIT)
