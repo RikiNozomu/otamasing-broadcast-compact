@@ -80,7 +80,7 @@ function HorsePhotosSection({ h }: { h: Horse }) {
       {cur && <PhotoFrameEditor key={cur} k={cur} rev={d.images[cur]} n={shown + 1} frame={frameOf(set.frames, cur)} onChange={(f) => save((s) => ({ ...s, frames: withFrame(s.frames, cur, f) }))} />}
       {cur && (
         <label className="grid gap-1 text-[13px]" htmlFor="horse-photo-credit">
-          <span>เครดิตรูปที่ {shown + 1} (ขึ้นใต้รูปบนจอ)</span>
+          <span>เครดิตรูปที่ {shown + 1} (ขึ้นด้านล่างในกรอบรูปบนจอ)</span>
           <input id="horse-photo-credit" data-testid="photo-credit-horse" className={inputClass} placeholder="เช่น Photo: Cake6 / CC BY-SA 3.0" value={set.credits[cur] ?? ""}
             onChange={(e) => { const v = e.target.value; save((s) => ({ ...s, credits: { ...s.credits, [cur]: v } })); }} />
         </label>
