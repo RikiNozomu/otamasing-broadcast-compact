@@ -551,6 +551,15 @@ test("horse tab: put a horse on screen, profile then past races newest first, cu
   // a photo credit shows inside the picture's frame, for that picture only
   await dock.getByTestId("photo-credit-horse").fill("Photo: Cake6 / CC BY-SA 3.0");
   await expect(scene.getByTestId("horse-photo").getByTestId("photo-credit")).toHaveText("Photo: Cake6 / CC BY-SA 3.0");
+  // a long credit wraps onto at most 3 lines inside the frame, its last line still on the frame's bottom edge
+  await dock.getByTestId("photo-credit-horse").fill("Photo: " + "Very Long Photographer Name / ".repeat(12) + "CC BY-SA 4.0");
+  const credit = scene.getByTestId("photo-credit");
+  const [cb, pb] = [(await credit.boundingBox())!, (await scene.getByTestId("horse-photo").boundingBox())!];
+  expect(cb.height).toBeGreaterThan(40);
+  expect(cb.height).toBeLessThan(80);
+  expect(cb.x + cb.width).toBeLessThan(pb.x + pb.width);
+  expect(cb.y + cb.height).toBeLessThanOrEqual(pb.y + pb.height);
+  await dock.getByTestId("photo-credit-horse").fill("Photo: Cake6 / CC BY-SA 3.0");
   await dock.getByRole("button", { name: "รูปม้าก่อนหน้า" }).click();
   await expect(scene.getByTestId("photo-credit")).toHaveCount(0);
   await dock.getByRole("button", { name: "รูปม้าถัดไป" }).click();
