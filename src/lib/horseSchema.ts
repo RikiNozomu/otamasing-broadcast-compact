@@ -109,7 +109,7 @@ export const HorseSchema = z.object({
   owner: z.string().default(""),
   trainer: z.string().default(""),
   /**
-   * The owner's silks: a name from the shared silks list (otamasing-broadcast-shared lib/silks, e.g. "Godolphin"), "" = none.
+   * The owner's silks: a name from the shared silks list (broadcast-shared lib/silks, e.g. "Godolphin"), "" = none.
    * Older files held drawn silks (an object) or an uploaded picture here; those read as none.
    */
   silks: z.preprocess((v) => (typeof v === "string" ? v : ""), z.string()),

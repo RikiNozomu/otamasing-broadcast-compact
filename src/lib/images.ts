@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 
+// legacy key, kept so saved data survives the talkmazing rebrand
 const DB = "otamasing-broadcast-compact", STORE = "images";
 
 function open(): Promise<IDBDatabase> {

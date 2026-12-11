@@ -7,12 +7,12 @@
  */
 import { AnimatePresence, motion } from "motion/react";
 import { LOWER_THIRD_H, LOWER_THIRD_W, type LowerThird as LT, type Race, type Runner } from "../lib/model";
-import { boxColors, boxExtra, drawOf, numberFont } from "@otamasing/broadcast-shared/lib/colors";
+import { boxColors, boxExtra, drawOf, numberFont } from "@talkmazing/broadcast-shared/lib/colors";
 import { useData } from "../lib/store";
-import { cx } from "@otamasing/broadcast-shared/lib/cx";
-import { Flag } from "@otamasing/broadcast-shared/components/Flag";
-import { FitText } from "@otamasing/broadcast-shared/components/FitText";
-import { BgVideo } from "@otamasing/broadcast-shared/components/BgVideo";
+import { cx } from "@talkmazing/broadcast-shared/lib/cx";
+import { Flag } from "@talkmazing/broadcast-shared/components/Flag";
+import { FitText } from "@talkmazing/broadcast-shared/components/FitText";
+import { BgVideo } from "@talkmazing/broadcast-shared/components/BgVideo";
 import { SEX_BG, changeColor } from "./RacecardScene";
 
 const EASE = [0.65, 0, 0.35, 1] as const;

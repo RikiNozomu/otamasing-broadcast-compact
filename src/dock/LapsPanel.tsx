@@ -2,9 +2,9 @@
 import type { Race, Runner } from "../lib/model";
 import { updateRace } from "../lib/store";
 import { lapRunners, sectionCount, sectionEnds } from "../lib/laps";
-import { cx } from "@otamasing/broadcast-shared/lib/cx";
-import { Button } from "@otamasing/broadcast-shared/components/Button";
-import { Section, hintClass } from "@otamasing/broadcast-shared/components/Section";
+import { cx } from "@talkmazing/broadcast-shared/lib/cx";
+import { Button } from "@talkmazing/broadcast-shared/components/Button";
+import { Section, hintClass } from "@talkmazing/broadcast-shared/components/Section";
 import { inputClass } from "../components/Field";
 
 /** Under the race while its lap or position page is on: one button per horse to light it up (several at once), the rest dim. */

@@ -5,14 +5,14 @@
  */
 import { LOWER_THIRD_H, LOWER_THIRD_LOOKS, LOWER_THIRD_W, newLowerThird, parseActive, type LowerThird as LT } from "../lib/model";
 import { update, useData } from "../lib/store";
-import { cx } from "@otamasing/broadcast-shared/lib/cx";
-import { Button } from "@otamasing/broadcast-shared/components/Button";
+import { cx } from "@talkmazing/broadcast-shared/lib/cx";
+import { Button } from "@talkmazing/broadcast-shared/components/Button";
 import { Field, inputClass } from "../components/Field";
-import { Section, hintClass } from "@otamasing/broadcast-shared/components/Section";
+import { Section, hintClass } from "@talkmazing/broadcast-shared/components/Section";
 import { Stage } from "../overlay/Stage";
 import { LowerThird, lowerThirdBox } from "../overlay/LowerThird";
 
-const LOOK_LABEL = { brand: "แบบโอตะม้าซิ่ง", tv: "แบบทีวีญี่ปุ่น" } as const;
+const LOOK_LABEL = { brand: "แบบสนทนาม้าซิ่ง", tv: "แบบทีวีญี่ปุ่น" } as const;
 const COLORS_LABEL = { number: "ตามเบอร์", draw: "ตามซอง" } as const;
 const PRESETS: [string, Pick<LT, "x" | "y">][] = [["ล่างซ้าย", { x: 4, y: 90 }], ["ล่างกลาง", { x: 50, y: 90 }], ["ล่างขวา", { x: 96, y: 90 }], ["บนซ้าย", { x: 4, y: 8 }]];
 

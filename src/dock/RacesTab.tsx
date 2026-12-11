@@ -10,18 +10,18 @@ import { putImage } from "../lib/images";
 import { sampleRunner } from "../lib/sample";
 import { showPage, useResultPage } from "../lib/results";
 import { HOME_ROWS, paginate } from "../lib/paging";
-import { PageButtons } from "@otamasing/broadcast-shared/components/PageButtons";
+import { PageButtons } from "@talkmazing/broadcast-shared/components/PageButtons";
 import { ExportPanel } from "./ExportPanel";
 import { LowerThirdSection } from "./LowerThirdSection";
 import { RaceNowSection } from "./RaceNowSection";
 import { CardPageButtons } from "./CardPagesSection";
 import { hasLaps } from "../lib/laps";
 import { LapHighlightButtons } from "./LapsPanel";
-import { cx } from "@otamasing/broadcast-shared/lib/cx";
-import { Button } from "@otamasing/broadcast-shared/components/Button";
+import { cx } from "@talkmazing/broadcast-shared/lib/cx";
+import { Button } from "@talkmazing/broadcast-shared/components/Button";
 import { Field, inputClass } from "../components/Field";
-import { Section, hintClass } from "@otamasing/broadcast-shared/components/Section";
-import { Switch } from "@otamasing/broadcast-shared/components/Switch";
+import { Section, hintClass } from "@talkmazing/broadcast-shared/components/Section";
+import { Switch } from "@talkmazing/broadcast-shared/components/Switch";
 import type { Toast } from "./Dock";
 
 const TRANSITION_LABEL: Record<Transition, string> = { wipe: "Wipe (แถบเหลืองกวาดจากซ้าย)", slide: "Slide (เลื่อนเข้าจากขวา)", fade: "Fade (จางเข้า)", none: "ไม่มี (ตัดทันที)" };
@@ -172,7 +172,7 @@ export function RacesTab({ onEdit, toast }: { onEdit: (id: string) => void; toas
         <Button variant="primary" onClick={() => fileRef.current?.click()}>นำเข้า JSON / .zip</Button>
         <input ref={fileRef} type="file" accept="application/json,.json,application/zip,.zip" hidden data-testid="import-file" onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ""; }} />
         <Button onClick={() => { setPending(null); setPaste((p) => (p == null ? "" : null)); }} aria-expanded={paste != null}>วาง JSON</Button>
-        <Button onClick={() => setExportName((x) => (x ? null : `otamasing-broadcast-compact-${stamp()}.json`))} aria-expanded={!!exportName}>ส่งออก</Button>
+        <Button onClick={() => setExportName((x) => (x ? null : `talkmazing-broadcast-compact-${stamp()}.json`))} aria-expanded={!!exportName}>ส่งออก</Button>
         <Button onClick={addRace}>+ เพิ่มเอง</Button>
       </div>
       <AnimatePresence>
