@@ -3,8 +3,7 @@
  * one race highlighted. On a page change the rows slide out to the left one after another and the next ones slide in.
  */
 import { AnimatePresence, motion } from "motion/react";
-import { GRADE_COLOR } from "@talkmazing/broadcast-shared/lib/colors";
-import { gradeLabel } from "../lib/labels";
+import { gradeColor, gradeLabel } from "../lib/labels";
 import { useData } from "../lib/store";
 import { HOME_ROWS, paginate } from "../lib/paging";
 import { cx } from "@talkmazing/broadcast-shared/lib/cx";
@@ -63,7 +62,7 @@ export function RaceListScene() {
               <motion.span initial={false} {...hl.ink(false)} className={cell}>
                 <FitText className="relative" grow={false}>{x.name.toUpperCase()}</FitText>
                 {x.grade && x.style.show.grade ? (
-                  <span className="relative inline-flex h-9 items-center rounded-full px-4 text-[26px] leading-none text-white" style={{ background: GRADE_COLOR[x.grade] }}>{gradeLabel(x, x.style)}</span>
+                  <span className="relative inline-flex h-9 items-center rounded-full px-4 text-[26px] leading-none text-white" style={{ background: gradeColor(x.grade) }}>{gradeLabel(x, x.style)}</span>
                 ) : null}
               </motion.span>
               <motion.span initial={false} {...hl.ink(true)} className={cx(cell, "justify-end text-[34px] font-semibold uppercase")}>

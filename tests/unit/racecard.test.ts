@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bracket, boxColors, FR_NO, GB_NO, HK, JRA, US, YELLOW_DRAW } from "@talkmazing/broadcast-shared/lib/colors";
-import { gradeLabel, ordinal } from "../../src/lib/labels";
+import { gradeColor, gradeLabel, ordinal } from "../../src/lib/labels";
 import { newStyle } from "../../src/lib/model";
 
 const sizes = (n: number) => {
@@ -63,6 +63,9 @@ describe("labels", () => {
     expect(gradeLabel({ grade: "L", jump: true }, { gradeStyle: "jra" })).toBe("J-LR");
     expect(gradeLabel({ grade: "G2", jump: false }, { gradeStyle: "intl" })).toBe("G2");
     expect(gradeLabel({ grade: null, jump: false }, { gradeStyle: "jra" })).toBe("");
+    expect(gradeLabel({ grade: "Jpn1", jump: false }, { gradeStyle: "jra" })).toBe("JpnI");
+    expect(gradeLabel({ grade: "Jpn3", jump: false }, { gradeStyle: "intl" })).toBe("Jpn3");
+    expect(gradeColor("Jpn2")).toBe(gradeColor("G2"));
   });
   it("ordinals", () => expect([1, 2, 3, 4, 11, 12, 13, 21, 22].map(ordinal)).toEqual(["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd"]));
 });

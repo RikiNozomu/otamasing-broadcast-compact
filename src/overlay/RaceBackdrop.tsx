@@ -4,8 +4,7 @@
  */
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { CLASSES, type Race } from "../lib/model";
-import { GRADE_COLOR } from "@talkmazing/broadcast-shared/lib/colors";
-import { gradeLabel } from "../lib/labels";
+import { gradeColor, gradeLabel } from "../lib/labels";
 import { cx } from "@talkmazing/broadcast-shared/lib/cx";
 import { Logo } from "@talkmazing/broadcast-shared/components/Logo";
 import { BgVideo } from "@talkmazing/broadcast-shared/components/BgVideo";
@@ -54,7 +53,7 @@ export function RaceTitle({ race, tag }: { race: Race; tag?: ReactNode }) {
     <div className="absolute grid gap-1.5 text-white [text-shadow:0_2px_14px_rgb(0_0_0/.45)]" style={{ left: SIDE, top: 40 }}>
       <div ref={lineRef} data-testid="title-line" className="flex w-max items-center gap-5">
         <div ref={nameRef} data-testid="race-name" className="font-display text-[104px] leading-[.95] font-bold tracking-[-.005em] whitespace-nowrap uppercase">{race.name}</div>
-        {showGrade && <span data-testid="grade" className={cx(pill, "h-[52px] flex-none px-6 text-[36px] text-white")} style={{ background: GRADE_COLOR[race.grade!] }}>{gradeLabel(race, S)}</span>}
+        {showGrade && <span data-testid="grade" className={cx(pill, "h-[52px] flex-none px-6 text-[36px] text-white")} style={{ background: gradeColor(race.grade!) }}>{gradeLabel(race, S)}</span>}
         {showClass && <span data-testid="class" className={cx(pill, "h-[52px] flex-none px-6 text-[36px] text-white")} style={{ background: cls!.color }}>{cls!.label}</span>}
       </div>
       <div className="flex items-center gap-4">
