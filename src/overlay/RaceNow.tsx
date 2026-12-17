@@ -9,8 +9,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CLASSES, RACE_NOW_H, RACE_NOW_W, type Race, type RaceNow as RN, type RaceNowStatus, type RaceNowTz } from "../lib/model";
-import { boxExtra, numberFont, GRADE_COLOR } from "@talkmazing/broadcast-shared/lib/colors";
-import { gradeLabel } from "../lib/labels";
+import { boxExtra, numberFont } from "@talkmazing/broadcast-shared/lib/colors";
+import { gradeColor, gradeLabel } from "../lib/labels";
 import { useData } from "../lib/store";
 import { cx } from "@talkmazing/broadcast-shared/lib/cx";
 import { FitText } from "@talkmazing/broadcast-shared/components/FitText";
@@ -128,7 +128,7 @@ function RacePanel({ race, status, tz, highlight, byDraw }: { race: Race; status
           <FitText className="text-[64px] leading-[1.05] font-bold uppercase"><span data-testid="race-now-name">{race.name}</span></FitText>
         </div>
         <div className="mt-2 flex items-center gap-3">
-          {S.show.grade && race.grade && <span data-testid="race-now-grade" className={pill} style={{ background: GRADE_COLOR[race.grade] }}>{gradeLabel(race, S)}</span>}
+          {S.show.grade && race.grade && <span data-testid="race-now-grade" className={pill} style={{ background: gradeColor(race.grade) }}>{gradeLabel(race, S)}</span>}
           {S.show.class && cls && <span className={pill} style={{ background: cls.color }}>{cls.label}</span>}
           <span data-testid="race-now-facts" className="min-w-0 truncate text-[32px] font-semibold tracking-[.02em] uppercase">
             {facts.map((f, i) => <span key={i}>{i > 0 && <span className="px-2 text-white/55">·</span>}{f}</span>)}
