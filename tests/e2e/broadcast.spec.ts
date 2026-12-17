@@ -602,7 +602,7 @@ test("horse tab: put a horse on screen, profile then past races newest first, cu
   await expect(scene.getByTestId("career-row")).toHaveCount(3);
   // a past race's grade is picked from a list, jump grades included
   await dock.getByTestId("career-list").getByRole("button").first().click();
-  await expect(dock.getByTestId("career-edit").getByLabel("เกรด").locator("option")).toHaveText(["–", "G1", "G2", "G3", "L", "OP", "JG-1", "JG-2", "JG-3"]);
+  await expect(dock.getByTestId("career-edit").getByLabel("เกรด").locator("option")).toHaveText(["–", "G1", "G2", "G3", "Jpn1", "Jpn2", "Jpn3", "L", "OP", "JG-1", "JG-2", "JG-3"]);
   await dock.getByTestId("career-edit").getByLabel("เกรด").selectOption("JG-1");
   await dock.getByRole("button", { name: "หน้า 3" }).click();
   await expect(scene.getByTestId("career-grade").first()).toHaveText("JG-1");
