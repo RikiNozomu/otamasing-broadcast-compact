@@ -76,6 +76,7 @@ export function RacesTab({ onEdit, toast }: { onEdit: (id: string) => void; toas
   const fileRef = useRef<HTMLInputElement>(null);
   const overlayUrl = `${location.origin}${location.pathname}#/overlay`;
   const lowerThirdUrl = `${location.origin}${location.pathname}#/lower-third`;
+  const ocrUrl = `${location.origin}${location.pathname}#/ocr`;
   const raceNowUrl = `${location.origin}${location.pathname}#/race-now`;
 
   const home = paginate(d.races, HOME_ROWS, d.home.page);
@@ -300,7 +301,7 @@ export function RacesTab({ onEdit, toast }: { onEdit: (id: string) => void; toas
       </Section>
 
       <Section title="URL สำหรับ Browser Source ใน OBS">
-        {([["หน้าจอหลัก", overlayUrl, "url-overlay"], ["Race Now (กลางจอ)", raceNowUrl, "url-race-now"], ["Lower third ม้า", lowerThirdUrl, "url-lower-third"]] as const).map(([label, url, id]) => (
+        {([["หน้าจอหลัก", overlayUrl, "url-overlay"], ["Race Now (กลางจอ)", raceNowUrl, "url-race-now"], ["Lower third ม้า", lowerThirdUrl, "url-lower-third"], ["ค่าที่อ่านด้วย OCR", ocrUrl, "url-ocr"]] as const).map(([label, url, id]) => (
           <div key={id} className="grid gap-1">
             <span className="text-[13px]">{label}</span>
             <div className="flex items-center gap-1.5">

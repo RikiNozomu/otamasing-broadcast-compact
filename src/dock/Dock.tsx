@@ -1,4 +1,4 @@
-/** The OBS Custom Browser Dock: three tabs, ภาพรวม (overview), การแข่งขัน (one race) and ม้า (horse profiles). */
+/** The OBS Custom Browser Dock: four tabs, ภาพรวม (overview), การแข่งขัน (one race), ม้า (horse profiles) and OCR (read text off a source). */
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { parseActive } from "../lib/model";
@@ -8,6 +8,8 @@ import { cx } from "@talkmazing/broadcast-shared/lib/cx";
 import { EditTab } from "./EditTab";
 import { RacesTab } from "./RacesTab";
 import { HorsesTab } from "./HorsesTab";
+import { OcrTab } from "./OcrTab";
+import { resume } from "../lib/ocrRunner";
 
 export type Toast = (msg: string, bad?: boolean) => void;
 
@@ -16,7 +18,7 @@ const VIEW_TH = { card: "", result: " ผล", laps: " แลป", position: " �
 
 export function Dock() {
   const d = useData();
-  const [tab, setTab] = useState<"races" | "edit" | "horses">("races");
+  const [tab, setTab] = useState<"races" | "edit" | "horses" | "ocr">("races");
   const [editing, setEditing] = useState<string | null>(parseActive(d.active).raceId ?? d.races[0]?.id ?? null);
   const [toastMsg, setToast] = useState<{ msg: string; bad: boolean } | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -28,18 +30,20 @@ export function Dock() {
   useEffect(() => { document.body.classList.add("bg-panel"); document.title = "สนทนาม้าซิ่ง Broadcast Compact · Dock"; }, []);
   // pictures saved before they were named image/<date-time>.<ext> get such a name
   useEffect(() => { renameOldImages().catch(() => {}); }, []);
+  // OCR was reading when the dock closed: reconnect and carry on
+  useEffect(() => { resume(); }, []);
   const a = parseActive(d.active);
   const race = d.races.find((r) => r.id === a.raceId);
   const horse = a.view === "horse" ? d.horses.find((h) => h.id === a.horseId) : undefined;
   const activeLabel = a.view === "blank" ? "หน้าเปล่า" : horse ? horse.name : !race ? "หน้าแรก" : `${race.round || race.name}${VIEW_TH[a.view]}`;
-  const tabs = [["races", "ภาพรวม"], ["edit", "การแข่งขัน"], ["horses", "ม้า"]] as const;
+  const tabs = [["races", "ภาพรวม"], ["edit", "การแข่งขัน"], ["horses", "ม้า"], ["ocr", "OCR"]] as const;
   return (
     <div className="grid min-h-screen grid-rows-[auto_auto_1fr] bg-panel">
       <div className="flex items-center justify-between bg-navy px-3.5 py-2.5 font-display text-[15px] font-bold tracking-[.06em] uppercase">
         <span>สนทนาม้าซิ่ง Broadcast Compact</span>
         <span data-testid="active-tag">Active: {activeLabel}</span>
       </div>
-      <div className="grid grid-cols-3 border-b border-line" role="tablist">
+      <div className="grid grid-cols-4 border-b border-line" role="tablist">
         {tabs.map(([k, label]) => (
           <button key={k} type="button" role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls={`p-${k}`} onClick={() => setTab(k)}
             className={cx("relative px-1 py-2.5 text-sm font-medium", tab === k ? "text-ink" : "text-ink-muted")}>
@@ -51,7 +55,8 @@ export function Dock() {
       {tab === "races"
         ? <RacesTab toast={toast} onEdit={(id) => { setEditing(id); setTab("edit"); }} />
         : tab === "edit" ? <EditTab editing={editing} setEditing={setEditing} />
-        : <HorsesTab />}
+        : tab === "horses" ? <HorsesTab />
+        : <OcrTab toast={toast} />}
       <AnimatePresence>
         {toastMsg && (
           <motion.div key="toast" role={toastMsg.bad ? "alert" : "status"}

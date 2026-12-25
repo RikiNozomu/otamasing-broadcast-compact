@@ -14,7 +14,7 @@ async function open(context: BrowserContext): Promise<{ dock: Page; overlay: Pag
 test("first open seeds the sample and the overlay shows the Active race", async ({ context }) => {
   const { dock, overlay } = await open(context);
   await expect(dock.getByTestId("active-tag")).toHaveText("Active: 11R");
-  await expect(dock.getByRole("tab")).toHaveText(["ภาพรวม", "การแข่งขัน", "ม้า"]);
+  await expect(dock.getByRole("tab")).toHaveText(["ภาพรวม", "การแข่งขัน", "ม้า", "OCR"]);
   await expect(overlay.locator("[data-layer][data-active] [data-testid=race-name]")).toHaveText("Sample Cup");
   // 18 runners: 10 a page (pages are turned by hand by default, so page 1 stays)
   await expect(overlay.locator("[data-layer][data-active] [data-no]")).toHaveCount(10);
