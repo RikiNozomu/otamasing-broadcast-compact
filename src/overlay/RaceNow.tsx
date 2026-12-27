@@ -125,12 +125,13 @@ function RacePanel({ race, status, tz, highlight, byDraw }: { race: Race; status
       <BgVideo className="-z-10" />
       {/* left: the race and the clock (the red dot is only before LIVE) */}
       <div className="flex min-w-0 flex-col px-9 pt-8 pb-7">
-        <div className="flex min-w-0 items-center">
-          <FitText className="text-[64px] leading-[1.05] font-bold uppercase"><span data-testid="race-now-name">{race.name}</span></FitText>
-        </div>
-        <div className="mt-2 flex items-start gap-3">
+        {/* the grade and class badges right after the name (a long name squeezes, the badges keep their size) */}
+        <div className="flex min-w-0 items-center gap-3">
+          <FitText grow={false} className="text-[64px] leading-[1.05] font-bold uppercase"><span data-testid="race-now-name">{race.name}</span></FitText>
           {S.show.grade && race.grade && <span data-testid="race-now-grade" className={pill} style={{ background: gradeColor(race.grade) }}>{gradeLabel(race, S)}</span>}
           {S.show.class && cls && <span className={pill} style={{ background: cls.color }}>{cls.label}</span>}
+        </div>
+        <div className="mt-2 flex">
           {/* a long line wraps between the facts (never inside one) instead of cutting off; the weather follows the last one */}
           <span data-testid="race-now-facts" className="min-w-0 text-[32px] leading-[44px] font-semibold tracking-[.02em] uppercase">
             {facts.map((f, i) => <span key={i}>{i > 0 && <><span className="px-2 text-white/55">·</span><wbr /></>}<span className="whitespace-nowrap">{f}{i === facts.length - 1 && weather}</span></span>)}
