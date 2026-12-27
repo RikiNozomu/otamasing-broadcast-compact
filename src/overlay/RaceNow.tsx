@@ -117,6 +117,7 @@ function RacePanel({ race, status, tz, highlight, byDraw }: { race: Race; status
   const cls = race.class ? CLASSES[race.class] : null;
   const facts = [race.round, race.course, [race.surface, race.distanceM ? `${race.distanceM}m` : ""].filter(Boolean).join(" ")].filter(Boolean);
   const nameSize = cols === 3 ? 40 : cols === 2 ? 46 : 52;
+  const weather = race.weather && <WeatherLogo kind={race.weather} testId="race-now-weather" className="ml-3 !inline-block size-[44px] align-top" />;
   return (
     <motion.div data-testid="race-now" data-race={race.id} className="absolute inset-0 grid font-display text-white" style={{ gridTemplateColumns: `${LEFT_W}px minmax(0,1fr)` }}
       initial={{ clipPath: "inset(0 100% 0 0)" }} animate={{ clipPath: "inset(0 0% 0 0)" }} exit={{ clipPath: "inset(0 0 0 100%)" }} transition={{ duration: 0.6, ease: EASE }}>
@@ -124,16 +125,18 @@ function RacePanel({ race, status, tz, highlight, byDraw }: { race: Race; status
       <BgVideo className="-z-10" />
       {/* left: the race and the clock (the red dot is only before LIVE) */}
       <div className="flex min-w-0 flex-col px-9 pt-8 pb-7">
-        <div className="flex min-w-0 items-center">
-          <FitText className="text-[64px] leading-[1.05] font-bold uppercase"><span data-testid="race-now-name">{race.name}</span></FitText>
-        </div>
-        <div className="mt-2 flex items-center gap-3">
+        {/* the grade and class badges right after the name (a long name squeezes, the badges keep their size) */}
+        <div className="flex min-w-0 items-center gap-3">
+          <FitText grow={false} className="text-[64px] leading-[1.05] font-bold uppercase"><span data-testid="race-now-name">{race.name}</span></FitText>
           {S.show.grade && race.grade && <span data-testid="race-now-grade" className={pill} style={{ background: gradeColor(race.grade) }}>{gradeLabel(race, S)}</span>}
           {S.show.class && cls && <span className={pill} style={{ background: cls.color }}>{cls.label}</span>}
-          <span data-testid="race-now-facts" className="min-w-0 truncate text-[32px] font-semibold tracking-[.02em] uppercase">
-            {facts.map((f, i) => <span key={i}>{i > 0 && <span className="px-2 text-white/55">·</span>}{f}</span>)}
+        </div>
+        <div className="mt-2 flex">
+          {/* a long line wraps between the facts (never inside one) instead of cutting off; the weather follows the last one */}
+          <span data-testid="race-now-facts" className="min-w-0 text-[32px] leading-[44px] font-semibold tracking-[.02em] uppercase">
+            {facts.map((f, i) => <span key={i}>{i > 0 && <><span className="px-2 text-white/55">·</span><wbr /></>}<span className="whitespace-nowrap">{f}{i === facts.length - 1 && weather}</span></span>)}
+            {!facts.length && weather}
           </span>
-          {race.weather && <WeatherLogo kind={race.weather} testId="race-now-weather" className="size-[44px]" />}
         </div>
         <div className="mt-auto"><Status race={race} status={status} tz={tz} /></div>
       </div>
